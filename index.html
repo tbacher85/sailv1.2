@@ -1,0 +1,1449 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Alcyone — Calm Sea &amp; Wooden Cabin</title>
+<style>
+:root{--p:#eadbb6;--i:#1a222b;--c:#1e5670;--g:#c89b3c;--r:#b33a2b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#02070d;overflow:hidden;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;color:var(--p)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.btn{background:rgba(14,24,36,.88);color:var(--p);border:1px solid var(--g);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;min-width:42px;min-height:40px;transition:background .15s}
+.btn:focus-visible{outline:2px solid #fff}.btn.on{background:var(--c);border-color:#f0c975}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,7,13,.42) 100%)}
+#binoOverlay{position:fixed;inset:0;z-index:7;display:none;pointer-events:none}
+#binoMask{position:absolute;inset:0;background:radial-gradient(circle at 38% 50%,transparent 28%,rgba(2,6,12,.97) 31%),radial-gradient(circle at 62% 50%,transparent 28%,rgba(2,6,12,.97) 31%);background-blend-mode:multiply}
+#binoUI{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px;pointer-events:none}
+#binoReticle{border:1px solid rgba(234,219,182,.45);border-radius:50%;width:min(340px,68vw);height:min(340px,68vw);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--p);text-shadow:0 1px 4px #000}
+#binoExit{pointer-events:auto;background:var(--r);border-color:#fff;font-size:16px;padding:10px 20px;box-shadow:0 4px 18px #000}
+#hint{position:fixed;left:50%;bottom:23%;transform:translateX(-50%);background:rgba(14,24,36,.92);border:1px solid var(--g);padding:8px 16px;border-radius:20px;display:none;pointer-events:none;text-align:center;z-index:6;max-width:90vw;font-size:15px}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:6;text-align:right;display:flex;gap:6px;flex-direction:column;align-items:flex-end}
+#drawer{display:none;margin-top:4px;padding:12px;background:rgba(12,22,34,.96);border:1px solid var(--g);border-radius:10px;max-width:340px;text-align:left}
+#drawer.open{display:block}
+#drawer label{display:block;font-size:12px;color:var(--g);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+#drawer .row{display:flex;gap:5px;flex-wrap:wrap}
+#drawer input[type=range]{width:100%;accent-color:var(--g);cursor:pointer}
+#loc{position:fixed;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));font-size:15px;text-shadow:0 1px 4px #000;pointer-events:none;z-index:4;line-height:1.35}
+#tutBox{position:fixed;top:calc(54px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));background:rgba(14,28,42,.90);border-left:3px solid var(--g);border-radius:6px;padding:9px 12px;font-size:13px;line-height:1.42;max-width:320px;z-index:4;pointer-events:auto}
+#tutBox b{color:var(--g)}
+#hud{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(10,18,28,.86);border:1px solid rgba(200,155,60,.55);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45;z-index:4;pointer-events:none;min-width:215px}
+#hud b{color:var(--g);font-weight:normal}
+#sailbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:5px;z-index:6;flex-wrap:wrap;justify-content:center;max-width:96vw}
+#sailbar .btn{padding:7px 9px;font-size:13px;min-height:38px}
+#vn,#jn,#start,#menu{position:fixed;z-index:9;display:none}
+#vn{left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,96vw);max-height:64vh;overflow:auto;background:var(--p);color:var(--i);border:3px double var(--c);border-radius:6px;padding:16px 20px;box-shadow:0 8px 40px #000}
+#vn h3{margin:0 0 6px;color:var(--c);font-size:19px}#vn .la{font-style:italic;font-size:16px;line-height:1.45;margin:4px 0}#vn .en{font-size:15px;line-height:1.45;opacity:.92;margin:4px 0 12px}
+#vn .ch{display:flex;flex-direction:column;gap:8px}#vn .ch button{background:#f6ecd0;color:var(--i);border:1px solid var(--c);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;text-align:left;cursor:pointer;min-height:42px}
+#jn,#menu{inset:0;background:rgba(4,10,18,.92);overflow:auto;padding:20px 14px}
+#jn .pg,#menu .pg{max-width:680px;margin:0 auto;background:var(--p);color:var(--i);padding:20px 24px;border-radius:6px;border:3px double var(--c)}
+.tabs{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.tabs button{background:#e2cfa2;color:var(--i);border:1px solid var(--c);border-radius:6px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button.active{background:var(--c);color:var(--p)}
+#jn h4{margin:12px 0 3px;color:var(--c)}#jn p{margin:2px 0;line-height:1.45}
+#start{inset:0;background:radial-gradient(#163a52,#050d16);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:20}
+#start h1{font-size:clamp(30px,6vw,54px);margin:0;color:var(--g);letter-spacing:.05em}#start p{max-width:540px;line-height:1.5}
+.joy{position:fixed;bottom:54px;width:38%;height:42%;z-index:4;display:none}#jL{left:0}#jR{right:0}
+.knob{position:fixed;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(234,219,182,.5);background:rgba(234,219,182,.12);display:none;pointer-events:none;z-index:4}
+.knob i{position:absolute;left:28px;top:28px;width:40px;height:40px;border-radius:50%;background:rgba(234,219,182,.55)}
+#bar{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(30% + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:8px;z-index:5}
+#bE{width:70px;height:70px;border-radius:50%;font-size:24px;opacity:.78}#bE.hot{opacity:1;background:var(--c);box-shadow:0 0 18px var(--g)}
+@media (pointer:coarse){.joy,#bar{display:flex}#hud{display:none}#tutBox{top:auto;bottom:56px;left:10px;right:10px;max-width:none;font-size:12px}}
+
+#binoMask{background:none;width:100%;height:100%}
+#binoReticle{border:0!important;width:auto!important;height:auto!important;background:rgba(10,18,28,.72);padding:6px 16px;border-radius:14px;margin-bottom:8px}
+#tutBox span[data-x]{cursor:pointer}
+@media (max-width:760px){#top .btn{font-size:12px;padding:6px 8px;min-width:36px;min-height:36px}#sailbar .btn{font-size:11px;padding:6px 7px;min-height:34px}#loc{font-size:13px}#drawer{max-width:86vw}}
+@media (pointer:coarse){#tutBox{top:calc(92px + env(safe-area-inset-top));bottom:auto;left:8px;right:auto;max-width:62vw;font-size:11.5px}#sailbar{bottom:calc(6px + env(safe-area-inset-bottom))}#vn{bottom:calc(52px + env(safe-area-inset-bottom));max-height:58vh}#hint{bottom:30%}}
+#fishAlert{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:8;background:#b33a2b;color:#fff;padding:10px 18px;border-radius:12px;border:2px solid #fff;font-size:15px;display:none;text-align:center;pointer-events:none;box-shadow:0 4px 18px #000;max-width:92vw}</style></head><body>
+<canvas id="c"></canvas><div id="vig"></div>
+<div id="binoOverlay">
+  <canvas id="binoMask"></canvas>
+  <div id="binoUI">
+    <div style="background:rgba(10,18,28,.85);padding:6px 14px;border-radius:16px;border:1px solid var(--g);font-size:13px">7×50 MARINE BINOCULARS · Aim reticle at birds or ships to identify</div>
+    <div id="binoReticle"><div id="binoTarget" style="font-size:15px;font-weight:bold;color:#f0c975">Scanning Horizon…</div><div id="binoDist" style="font-size:12px;margin-top:4px;opacity:.85"></div></div>
+    <button class="btn" id="binoExit">Lower Binoculars [B / Esc]</button>
+  </div>
+</div>
+<div id="loc"></div>
+<div id="tutBox"></div>
+<div id="hud"></div>
+<div id="hint"></div><div id="fishAlert"></div>
+<div id="top">
+<div style="display:flex;gap:6px">
+<button class="btn" id="bBino" aria-label="Binoculars">🔭</button>
+<button class="btn" id="bLogTop" aria-label="Journal">Journal</button>
+<button class="btn" id="bHelp" aria-label="Sailing Academy">Sailing Guide</button>
+<button class="btn" id="gear" aria-label="Weather & Sea Control">☼ Weather &amp; Sea</button>
+</div>
+<div id="drawer">
+  <label>Time of Day</label><div class="row" id="tods"></div>
+  <label>Weather &amp; Clouds</label><div class="row" id="wxs"></div>
+  <label>Wind Speed: <span id="lblWind">10</span> knots</label>
+  <input type="range" id="rngWind" min="0" max="26" step="1" value="10">
+  <label>Sea Swell &amp; Comfort: <span id="lblSwell">Gentle (20%)</span></label>
+  <input type="range" id="rngSwell" min="0" max="100" step="5" value="20">
+</div>
+</div>
+<div class="joy" id="jL"></div><div class="joy" id="jR"></div>
+<div class="knob" id="kL"><i></i></div><div class="knob" id="kR"><i></i></div>
+<div id="bar"><button class="btn" id="bJ">Journal</button><button class="btn" id="bM">Mute</button><button class="btn" id="bE">E</button></div>
+<div id="sailbar">
+<button class="btn" id="sHelm">Helm [H]</button>
+<button class="btn" id="sAutoTrim">Auto-Trim [T]</button>
+<button class="btn" id="sMainIn">Main −</button>
+<button class="btn" id="sMainOut">Main +</button>
+<button class="btn" id="sJibIn">Jib −</button>
+<button class="btn" id="sJibOut">Jib +</button>
+<button class="btn" id="sCabin">Enter Cabin</button>
+</div>
+<div id="vn"></div>
+<div id="jn"><div class="pg">
+  <h3 style="margin-top:0;color:#1e5670">Captain’s Logbook</h3>
+  <div class="tabs">
+    <button class="active" data-tab="log">Ship's Log &amp; Reflections</button>
+    <button data-tab="sailors">Sailor Acquaintances (VHF)</button>
+    <button data-tab="birds">Birdwatching Field Guide</button>
+  </div>
+  <div id="jl"></div>
+  <button class="btn" style="margin-top:14px;background:#1e5670" id="jx">Close Journal (J)</button>
+</div></div>
+<div id="menu"><div class="pg"><h3 style="margin-top:0;color:#1e5670">Seamanship Academy — Real Sailing Lessons</h3>
+  <div class="tabs" id="guideTabs">
+    <button class="active" data-g="0">0. Controls</button><button data-g="1">1. Points of Sail &amp; Wind</button>
+    <button data-g="2">2. Trimming Sails</button>
+    <button data-g="3">3. Tacking &amp; Gybing</button>
+    <button data-g="4">4. Boat &amp; Cabin Life</button>
+  </div>
+  <div id="guideBody" style="line-height:1.5;font-size:15px"></div>
+  <button class="btn" style="margin-top:14px;background:#1e5670" id="mx">Resume Voyage</button>
+</div></div>
+<div id="start"><h1>Alcyone</h1><p><i>Peaceful Open Sea &amp; Live-Aboard Wooden Sloop</i></p>
+<p>Sail gently across endless sun-dappled ocean swells. Walk the full length of your teak deck from stern to bowsprit, step through the mahogany companionway door into your warm wooden cabin, brew tea, read, watch seabirds, and converse with fellow mariners on the VHF radio.</p>
+<p style="font-size:13px;opacity:.9;max-width:560px"><b style="color:var(--g)">Controls</b> · Desktop: <b>A/D</b> steer, <b>W</b> leave the wheel &amp; walk, drag mouse to look, <b>E</b> interact, <b>T</b> auto-trim, <b>B</b> binoculars.<br>Phone: left stick steers/walks, right stick looks, round <b>E</b> button interacts, bottom buttons trim the sails.</p><button class="btn" id="goLang" style="margin:0 0 10px">Français / English</button><button class="btn" id="goLearn" style="font-size:16px;padding:12px 22px;margin:0 0 10px">Learn to sail — start with sails down</button><button class="btn" id="go" style="font-size:20px;padding:14px 30px;background:#1e5670">Set Sail · Intra</button></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const $=s=>document.querySelector(s),touch=matchMedia('(pointer: coarse)').matches||'ontouchstart' in window;
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const normA=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
+
+/* ---------- Renderer & Post-Processing ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:!touch,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(66,1,.05,1600);cam.rotation.order='YXZ';
+scene.fog=new THREE.FogExp2(0xcfe0ee,.0010);
+const pr=R.getPixelRatio(),rt=new THREE.WebGLRenderTarget(innerWidth*pr,innerHeight*pr,{type:THREE.HalfFloatType,samples:touch?0:4}),comp=new EffectComposer(R,rt);
+const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.28,.7,.86);
+comp.addPass(new RenderPass(scene,cam));comp.addPass(bloom);comp.addPass(new OutputPass());
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h);comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
+
+/* ---------- Procedural PBR Wood, Sail & Fabric Textures ---------- */
+function cv(f,sz=512){const c=document.createElement('canvas');c.width=c.height=sz;f(c.getContext('2d'),sz);return c}
+function nrm(c,s=2.5){const w=c.width,d=c.getContext('2d').getImageData(0,0,w,w).data,h=(i,j)=>{const k=(((j+w)%w)*w+((i+w)%w))*4;return(d[k]+d[k+1]+d[k+2])/3};
+const o=document.createElement('canvas');o.width=o.height=w;const x=o.getContext('2d'),od=x.createImageData(w,w);
+for(let j=0;j<w;j++)for(let i=0;i<w;i++){let dx=(h(i+1,j)-h(i-1,j))*s/255,dy=(h(i,j+1)-h(i,j-1))*s/255,l=Math.hypot(dx,dy,1),k=(j*w+i)*4;od.data[k]=(-dx/l*.5+.5)*255;od.data[k+1]=(dy/l*.5+.5)*255;od.data[k+2]=(1/l*.5+.5)*255;od.data[k+3]=255}
+x.putImageData(od,0,0);return o}
+const rn=(x,y,s)=>{const n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n)},sm=t=>t*t*(3-2*t);
+const vnp=(x,y,s,P)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,m=v=>((v%P)+P)%P,a=rn(m(xi),m(yi),s),b=rn(m(xi+1),m(yi),s),c=rn(m(xi),m(yi+1),s),d=rn(m(xi+1),m(yi+1),s),u=sm(xf),v=sm(yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const fbp=(u,v,F,o,s)=>{let t=0,a=.5,f=1;for(let i=0;i<o;i++){t+=a*vnp(u*F*f,v*F*f,s+i*13,F*f);f*=2;a*=.5}return t};
+function pix(x,fn){const w=x.canvas.width,im=x.getImageData(0,0,w,w),d=im.data;for(let j=0;j<w;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,r=fn(i/w,j/w,d[k],d[k+1],d[k+2]);d[k]=r[0];d[k+1]=r[1];d[k+2]=r[2];d[k+3]=255}x.putImageData(im,0,0)}
+
+const DRAW={
+teak:x=>{pix(x,(u,v)=>{const p=Math.floor(u*16),g=Math.sin(v*Math.PI*2*6+fbp(u,v,5,3,p)*5)*.5+.5,b=fbp(u,v,12,3,p+2);return[142+g*36+b*16,98+g*24+b*12,56+g*14+b*8]});
+for(let i=0;i<16;i++){x.fillStyle='#191410';x.fillRect(i*32,0,3,512);x.fillStyle='rgba(255,230,190,.12)';x.fillRect(i*32+3,0,2,512)}},
+mahog:x=>{pix(x,(u,v)=>{const g=Math.sin(u*Math.PI*2*12+fbp(u,v,4,3,9)*6)*.5+.5,t=g*g;return[98+t*66,38+t*26,18+t*14]});
+for(let i=0;i<8;i++){x.fillStyle='rgba(24,8,2,.38)';x.fillRect(i*64,0,2,512)}},
+cedar:x=>{pix(x,(u,v)=>{const p=Math.floor(v*12),g=Math.sin(u*Math.PI*2*8+fbp(u,v,5,3,p)*4)*.5+.5;return[168+g*42,114+g*28,68+g*16]});
+for(let j=0;j<12;j++){x.fillStyle='rgba(35,18,8,.3)';x.fillRect(0,j*(512/12),512,2)}},
+hull:x=>{pix(x,(u,v)=>{const p=Math.floor(v*18),g=fbp(u,v,8,3,p+4);return[230+g*16,222+g*14,206+g*12]});
+for(let j=0;j<18;j++){x.fillStyle='rgba(40,35,30,.22)';x.fillRect(0,j*(512/18),512,2)}},
+dacron:x=>{x.fillStyle='#f4ecda';x.fillRect(0,0,512,512);pix(x,(u,v,r,g,b)=>{const w=((Math.floor(u*128)+Math.floor(v*128))%2)*6,n=fbp(u,v,8,3,3)*14;return[r-w-n,g-w-n,b-w-n*.9]});
+x.strokeStyle='rgba(120,105,85,.45)';x.lineWidth=2;for(let j=64;j<512;j+=64){x.beginPath();x.moveTo(0,j);x.lineTo(512,j);x.stroke()}
+x.fillStyle='rgba(168,50,31,.65)';x.fillRect(0,220,512,8);x.fillRect(0,380,512,8)},
+rug:x=>{x.fillStyle='#7a241c';x.fillRect(0,0,512,512);x.strokeStyle='#d4a448';x.lineWidth=14;x.strokeRect(24,24,464,464);x.strokeStyle='#1e4458';x.lineWidth=8;x.strokeRect(48,48,416,416);
+for(let j=0;j<512;j+=8)for(let i=0;i<512;i+=8){if((i+j)%16==0){x.fillStyle='rgba(234,219,182,.15)';x.fillRect(i,j,6,6)}}}
+};
+const TC={},MC={};
+function M(k,rx=1,ry=1,o={}){const key=k+rx.toFixed(1)+ry.toFixed(1)+(o.r||'')+(o.m||''),r=MC[key];if(r)return r;
+if(!TC[k]){const c=cv(DRAW[k]);TC[k]={c,n:nrm(c,k=='teak'||k=='cedar'?3:2)}}
+const mk=(cc,s)=>{const t=new THREE.CanvasTexture(cc);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;if(s)t.colorSpace=THREE.SRGBColorSpace;return t};
+return MC[key]=new THREE.MeshStandardMaterial({map:mk(TC[k].c,1),normalMap:mk(TC[k].n),roughnessMap:mk(TC[k].c),roughness:o.r??.7,metalness:o.m??0,envMapIntensity:.75,side:o.ds?THREE.DoubleSide:THREE.FrontSide})}
+const SM=(c,r=.5,m=0,e=0,ds=false)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,envMapIntensity:1,side:ds?THREE.DoubleSide:THREE.FrontSide});
+
+/* ---------- Environment & Sky ---------- */
+const env=new THREE.CubeTexture([0,1,2,3,4,5].map(i=>cv(x=>{const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,i==2?'#7bb2e8':'#528ec8');g.addColorStop(.52,'#c7d8e8');g.addColorStop(1,i==3?'#082438':'#184a68');x.fillStyle=g;x.fillRect(0,0,512,512)})));
+env.needsUpdate=true;env.colorSpace=THREE.SRGBColorSpace;scene.environment=env;
+
+const sun=new THREE.DirectionalLight(0xffffff,3.1),hemi=new THREE.HemisphereLight(0xc4daf2,0x1d435a,.78);
+sun.castShadow=true;sun.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:90});sun.shadow.bias=-.0005;
+scene.add(sun,sun.target,hemi);
+
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},night:{value:0},cloudCov:{value:.35}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1400,32,20),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
+vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:`uniform vec3 top,hor,sd;uniform float night,cloudCov;varying vec3 v;
+float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fract(sin(dot(i,vec2(12.9,78.2)))*43758.5),fract(sin(dot(i+vec2(1,0),vec2(12.9,78.2)))*43758.5),f.x),mix(fract(sin(dot(i+vec2(0,1),vec2(12.9,78.2)))*43758.5),fract(sin(dot(i+vec2(1,1),vec2(12.9,78.2)))*43758.5),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p*=2.04;a*=.5;}return s;}
+void main(){
+  float t=pow(clamp(v.y,0.,1.),.45);
+  vec3 c=mix(hor,top,t);
+  if(v.y>.01){
+    vec2 cuv=v.xz/(v.y+.16)*1.45;
+    float cl=fbm(cuv);
+    float mask=smoothstep(1.0-cloudCov,1.25-cloudCov*.6,cl)*smoothstep(.01,.22,v.y);
+    vec3 cloudCol=mix(hor*1.12,vec3(1.,.99,.96),1.-night*.78);
+    c=mix(c,cloudCol,clamp(mask*.65,0.,1.)*(1.-night*.55));
+  }
+  float s=max(dot(v,sd),0.);
+  c+=vec3(1.,.84,.55)*(pow(s,110.)*1.05+pow(s,8.)*.24)*(1.-night*.65);
+  float st=step(.9972,h(floor(v*260.)))*night*smoothstep(.05,.3,v.y);
+  c+=vec3(st);
+  gl_FragColor=vec4(c,1.);
+}`}));
+scene.add(sky);
+
+/* ---------- Ocean: dense polar mesh, 6 Gerstner waves, tiled normal maps, Fresnel sky reflection, subsurface glow, crest foam, wake ---------- */
+const WAVES=[[.86,.51,.6,62],[.38,.92,.38,36],[-.32,.94,.22,21],[.92,-.39,.12,11],[.6,.8,.06,5.5],[-.7,.7,.03,2.6]].map(([x,z,a,L])=>{const l=Math.hypot(x,z);return{dx:x/l,dz:z/l,a,L,k:6.28318/L}});
+let swellFactor=.9,simTime=0;
+function waveHeight(x,z,t=simTime){let y=0;for(const w of WAVES)y+=w.a*swellFactor*Math.sin(w.k*(w.dx*x+w.dz*z)-Math.sqrt(9.8*w.k)*t);return y}
+DRAW.water=x=>pix(x,(u,v)=>{const T=6.2832,q=fbp(u+.05*Math.sin(v*T*2+1),v+.05*Math.sin(u*T*3),5,4,11),r=1-Math.abs(q*2-1),h=(r*r*.75+q*.25)*255;return[h,h,h]});
+const waterNrm=new THREE.CanvasTexture(nrm(cv(DRAW.water,256),6));waterNrm.wrapS=waterNrm.wrapT=THREE.RepeatWrapping;waterNrm.anisotropy=8;
+const seaU={uTime:{value:0},uAmp:{value:.9},uW:{value:WAVES.map(w=>new THREE.Vector4(w.dx,w.dz,w.a,w.L))},uNrm:{value:waterNrm},uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(0xffffff)},uSkyTop:{value:new THREE.Color(0x2e75c4)},uSkyHor:{value:new THREE.Color(0xb8d6ee)},uFogCol:{value:new THREE.Color(0xcfe0ee)},uFogDens:{value:.001},uNight:{value:0},uBoatPos:{value:new THREE.Vector3()},uBoatYaw:{value:0},uBoatSpeed:{value:0},uWind:{value:10}};
+const seaGeo=(()=>{const S=touch?112:176,N=touch?90:130,R0=.35,R1=1550,pos=new Float32Array(S*(N+1)*3),idx=[];
+for(let i=0;i<=N;i++){const r=R0*Math.pow(R1/R0,i/N);for(let j=0;j<S;j++){const a=j/S*6.28318,o=(i*S+j)*3;pos[o]=Math.cos(a)*r;pos[o+2]=Math.sin(a)*r}}
+for(let i=0;i<N;i++)for(let j=0;j<S;j++){const a=i*S+j,b=i*S+(j+1)%S,c=(i+1)*S+j,d=(i+1)*S+(j+1)%S;idx.push(a,b,c,b,d,c)}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);return g})();
+const seaMat=new THREE.ShaderMaterial({uniforms:seaU,side:THREE.DoubleSide,
+vertexShader:`uniform float uTime,uAmp;uniform vec3 uBoatPos;uniform vec4 uW[6];
+varying vec3 vW,vN;varying float vF,vH;
+void main(){
+  vec3 p=vec3(position.x+uBoatPos.x,0.,position.z+uBoatPos.z);vec3 o=vec3(0.);float gx=0.,gz=0.,ps=0.,pa=0.;
+  for(int i=0;i<6;i++){
+    vec2 d=uW[i].xy;float k=6.28318/uW[i].w,w=sqrt(9.8*k),A=uW[i].z*uAmp,ph=k*dot(d,p.xz)-w*uTime;
+    float s=sin(ph),c=cos(ph),Q=min(.8,.9/(k*A*6.+1e-3));
+    o.xz+=d*(Q*A*c);o.y+=A*s;gx+=d.x*k*A*c;gz+=d.y*k*A*c;ps+=Q*k*A*s;pa+=Q*k*A;
+  }
+  vec3 wp=p+o;vW=wp;vN=normalize(vec3(-gx,1.-ps,-gz));vF=ps/(pa+1e-3);vH=o.y/(.6+uAmp*.5);
+  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
+}`,
+fragmentShader:`uniform sampler2D uNrm;uniform float uTime,uFogDens,uNight,uBoatSpeed,uBoatYaw,uWind,uAmp;
+uniform vec3 uSunDir,uSunCol,uSkyTop,uSkyHor,uFogCol,uBoatPos;
+varying vec3 vW,vN;varying float vF,vH;
+void main(){
+  vec3 V=cameraPosition-vW;float dist=length(V);V/=max(dist,1e-3);
+  vec2 rel=vW.xz-uBoatPos.xz;float cs=cos(uBoatYaw),sn=sin(uBoatYaw);
+  vec2 lc=vec2(rel.x*cs-rel.y*sn,rel.x*sn+rel.y*cs);
+  if(lc.y>-5.6&&lc.y<5.2&&abs(lc.x)<1.5*clamp((lc.y+5.6)/4.,0.,1.))discard;
+  float fd=1.-smoothstep(30.,380.,dist);vec2 uv=vW.xz;
+  vec2 a=texture2D(uNrm,uv*.031+vec2(uTime*.010,uTime*.006)).xy*2.-1.;
+  vec2 b=texture2D(uNrm,uv*.093-vec2(uTime*.017,-uTime*.012)).xy*2.-1.;
+  vec2 c=texture2D(uNrm,uv*.29+vec2(-uTime*.03,uTime*.024)).xy*2.-1.;
+  vec2 d=texture2D(uNrm,uv*.91+vec2(uTime*.05,uTime*.04)).xy*2.-1.;
+  float rip=(.3+uWind*.035)*fd;
+  vec2 nx=(a*.9+b*.7+c*.5+d*.3*(1.-smoothstep(20.,150.,dist)))*rip;
+  vec3 n=normalize(vec3(vN.x+nx.x,vN.y,vN.z+nx.y));
+  float ndv=clamp(dot(n,V),0.,1.),fr=.02+.98*pow(1.-ndv,5.);
+  vec3 R=reflect(-V,n);R.y=abs(R.y);
+  vec3 sky=mix(uSkyHor,uSkyTop,pow(clamp(R.y,0.,1.),.45));
+  float sd=max(dot(R,uSunDir),0.),day=1.-uNight*.88;
+  vec3 sun=uSunCol*(pow(sd,900.)*30.+pow(sd,90.)*1.2+pow(sd,8.)*.12)*day;
+  vec3 deep=mix(vec3(.005,.05,.1),vec3(.002,.008,.02),uNight),shal=mix(vec3(.02,.28,.32),vec3(.004,.03,.04),uNight);
+  float sss=smoothstep(-.4,1.,vH)*(.25+.75*pow(max(dot(-V,uSunDir),0.)*.5+.5,3.))*clamp(uSunDir.y*2.,.1,1.);
+  vec3 body=mix(deep,shal,clamp(.22+sss*.9,0.,1.))*mix(vec3(1.),uSkyHor*1.4,.35);
+  vec3 col=mix(body,sky,fr)+sun*(.25+fr*.75);
+  float fn=clamp(abs(c.x)*2.2+abs(d.y)*2.+abs(b.x),0.,1.);
+  float foam=smoothstep(.45,.9,vF)*clamp(uWind/14.,.25,1.)*smoothstep(.35,1.,uAmp)*smoothstep(.2,.7,fn);
+  float wd=lc.y,we=abs(lc.x)-wd*.24;
+  float wake=smoothstep(0.,2.2,wd)*(1.-smoothstep(2.,26.,wd))*(1.-smoothstep(0.,.6,we))*clamp(uBoatSpeed/3.5,0.,1.);
+  float hd=abs(lc.x)-1.5*clamp((lc.y+5.6)/4.,0.,1.);
+  float hf=(1.-smoothstep(0.,1.1,hd))*step(-5.7,lc.y)*step(lc.y,5.3)*clamp(uBoatSpeed/2.+.25,0.,1.);
+  float fa=clamp(foam+(wake+hf*.8)*(.4+fn*.7),0.,1.);
+  vec3 foamCol=vec3(.93,.96,.98)*(mix(1.,.15,uNight)*(.55+.45*clamp(uSunDir.y*2.,0.,1.))+uSkyHor*.15);
+  col=mix(col,foamCol,fa*.9);
+  col+=vec3(.1,.6,.8)*uNight*(wake+hf*.4)*.5;
+  float fogF=1.-exp(-uFogDens*uFogDens*dist*dist);
+  gl_FragColor=vec4(clamp(mix(col,uFogCol,clamp(fogF,0.,1.)),0.,30.),1.);
+}`});
+const seaMesh=new THREE.Mesh(seaGeo,seaMat);seaMesh.frustumCulled=false;scene.add(seaMesh);
+
+/* ---------- Distant Ships & Real Bird Species ---------- */
+const LIFE=new THREE.Group();scene.add(LIFE);
+const SHIPS=[];
+function hullG(L,W,H){const sh=new THREE.Shape();sh.moveTo(0,-L/2);sh.bezierCurveTo(W*.55,-L*.32,W/2,-L*.12,W/2,L*.05);sh.lineTo(W/2,L/2);sh.lineTo(-W/2,L/2);sh.lineTo(-W/2,L*.05);sh.bezierCurveTo(-W/2,-L*.12,-W*.55,-L*.32,0,-L/2);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false,curveSegments:14});g.rotateX(Math.PI/2);g.translate(0,H*.6,0);return g}
+function triG(a,b,c){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([...a,...b,...c]),3));g.computeVertexNormals();return g}
+function createDistantShip(name,type,x,z,yaw,spd){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.order='YXZ';g.rotation.y=yaw;LIFE.add(g);
+  const bx_=(w,h,d,px,py,pz,c,par=g)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),SM(c,.6));o.position.set(px,py,pz);par.add(o);return o};
+  const lights=new THREE.Group();g.add(lights);
+  const lamp=(px,py,pz,c)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(.4,6,5),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(4)}));o.position.set(px,py,pz);lights.add(o)};
+  let L=14;
+  if(type=='cargo'){
+    L=70;const W=13,H=8,T=.6*H;g.add(new THREE.Mesh(hullG(L,W,H),SM(0x1c2733,.6)));
+    const cc=[0xb33a2b,0x1e5670,0xc89b3c,0x2f5a32,0x8a8f94,0x8a5a24];
+    for(const cx of[-4.5,-1.5,1.5,4.5])for(let bz=-28;bz<=3;bz+=6.2){const n=1+Math.floor(Math.random()*3);for(let t=0;t<n;t++)bx_(2.5,2.6,6,cx,T+1.3+t*2.6,bz,cc[Math.floor(Math.random()*6)])}
+    bx_(11,9,10,0,T+4.5,26,0xf2ece0);bx_(12.4,2.2,3.2,0,T+9.4,24,0xf2ece0);bx_(11.2,1.1,.2,0,T+9.4,22.35,0x0b1016);
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.4,6,12),SM(0x9a3628,.6));f.position.set(0,T+11,31);g.add(f);
+    lamp(0,T+14,25,0xffffff);lamp(-6.4,T+9.4,23,0xff2222);lamp(6.4,T+9.4,23,0x22ff44);
+  }else if(type=='trawler'){
+    L=16;const W=5,H=3.4,T=.6*H;g.add(new THREE.Mesh(hullG(L,W,H),SM(0x24425a,.6)));
+    bx_(4.6,.25,12,0,T+.1,1.5,0xe8e2d0);bx_(3.4,2.6,3.6,0,T+1.4,-1.5,0xf2ece0);bx_(3.2,.7,.1,0,T+2,-3.33,0x0b1016);
+    bx_(2.4,1.5,1.8,0,T+.9,4.6,0xd8742a);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,9,6),SM(0x3a2a1e,.6));m.position.set(0,T+4.5,-.4);g.add(m);
+    const d=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,6,6),SM(0x3a2a1e,.6));d.position.set(0,T+3,3.2);d.rotation.x=.7;g.add(d);
+    lamp(0,T+9,-.4,0xffffff);lamp(-1.8,T+2.6,-2.8,0xff2222);lamp(1.8,T+2.6,-2.8,0x22ff44);
+  }else{
+    L=13;const W=3.4,H=1.8,T=.6*H;g.add(new THREE.Mesh(hullG(L,W,H),SM(0xf0ead8,.5)));
+    const st=new THREE.Mesh(hullG(L,W,H),SM(0x1e5670,.4));st.scale.set(1.012,.12,1.004);st.position.y=.35*H;g.add(st);
+    bx_(3,.1,L*.7,0,T+.05,0,0x8a5a2a);bx_(1.6,.5,3.5,0,T+.35,.8,0x5a381e);
+    const ms=SM(0xf4ecda,.85,0,0,true),sails=new THREE.Group();g.add(sails);
+    for(const[px,pz,h]of[[-1.5,-1.5,10.4],[3.6,3.6,7]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,h+1,6),SM(0x5a381e,.6));m.position.set(0,T+h/2,pz);g.add(m)}
+    sails.add(new THREE.Mesh(triG([0,2.2,-1.6],[0,2.2,2.8],[0,11,-1.6]),ms),new THREE.Mesh(triG([0,2.2,3.5],[0,2.2,5.6],[0,7.4,3.5]),ms),new THREE.Mesh(triG([0,1.3,-6.3],[0,1.6,-1.9],[0,10,-1.7]),ms));
+    sails.rotation.y=.2;
+    lamp(0,T+7.6,3.6,0xffffff);lamp(-1.5,T+.7,-4,0xff2222);lamp(1.5,T+.7,-4,0x22ff44);
+  }
+  g.traverse(o=>{if(o.isMesh)o.castShadow=false});
+  SHIPS.push({g,name,type,x,z,yaw,spd,L,lights});
+}
+createDistantShip('MV Stella Maris (Cargo Vessel)','cargo',290,-380,-1.35,3.8);
+createDistantShip('S/V Vento Libero (Cruising Ketch)','sail',-210,-280,.85,2.9);
+createDistantShip('F/B San Pietro (Fishing Trawler)','trawler',-360,240,2.1,2.4);
+
+const BIRD_SPECIES=[
+  {id:'gull',name:'Yellow-Legged Gull (Larus michahellis)',latin:'“A white-winged sentinel riding the thermal updrafts off our leeward rail.”',desc:'Common across open Mediterranean waters; recognizable by its silver-grey mantle, black wingtips, and yellow bill.',col:0xf5f4f0,span:.55},
+  {id:'shearwater',name:'Scopoli’s Shearwater (Calonectris diomedea)',latin:'“Gliding effortlessly inches above the wave troughs without a single wingbeat.”',desc:'A true pelagic wanderer that spends nearly its entire life out of sight of land, banking gracefully on long narrow wings.',col:0x8c7b6b,span:.62},
+  {id:'tern',name:'Common Tern (Sterna hirundo)',latin:'“A nimble sea-swallow diving like a silver dart into the sunlit swell.”',desc:'Slender and buoyant with a deeply forked tail and sharp black cap; often signals schools of small fish below.',col:0xe8eef2,span:.44},
+  {id:'stormpetrel',name:'European Storm Petrel (Hydrobates pelagicus)',latin:'“Mother Carey’s chicken—dancing lightly across the water’s surface.”',desc:'Tiny dark seabird with a bright white rump patch, pattering its feet on the ripples in the wake of sailing vessels.',col:0x2b3036,span:.32}
+];
+const BIRDS=[];
+for(let i=0;i<16;i++){
+  const sp=BIRD_SPECIES[i%BIRD_SPECIES.length];
+  const bg=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.ConeGeometry(.07,.38,8),SM(sp.col,.6));body.rotation.x=Math.PI/2;
+  const wL=new THREE.Mesh(new THREE.BoxGeometry(sp.span,.02,.15),SM(sp.col,.6));wL.position.x=-sp.span*.5;
+  const wR=new THREE.Mesh(new THREE.BoxGeometry(sp.span,.02,.15),SM(sp.col,.6));wR.position.x=sp.span*.5;
+  bg.add(body,wL,wR);LIFE.add(bg);
+  BIRDS.push({g:bg,wL,wR,sp,ang:rnd(0,6.28),rad:rnd(24,78),h:rnd(5,15),spd:rnd(.16,.32),ph:rnd(0,6.28)});
+}
+
+/* ---------- The Sloop "Alcyone": Full Walkable Deck + Proper Door & Cozy Wooden Cabin ---------- */
+const BOAT=new THREE.Group();scene.add(BOAT);
+const TEAK=M('teak',2.5,5,{r:.76}),MAHOG=M('mahog',2,2,{r:.36}),CEDAR=M('cedar',3,2,{r:.52}),HULLM=M('hull',4,2,{r:.45}),RUGM=M('rug',1,1,{r:.9});
+const BRZ=SM(0xb88b3a,.26,.9),SS=SM(0xcfd6dc,.22,.92),DARK=SM(0x161b22,.8);
+
+function bBox(w,h,d,x,y,z,m,sh=1,par=BOAT){
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=!!sh;par.add(o);return o;
+}
+function bCyl(r,h,x,y,z,m,s=14,r2,par=BOAT){
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(r2??r,r,h,s),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o;
+}
+
+{
+  const shape=new THREE.Shape();
+  shape.moveTo(0,-5.8);
+  shape.bezierCurveTo(.8,-4.5,1.72,-2.1,1.82,.5);
+  shape.bezierCurveTo(1.85,2.9,1.6,4.5,1.25,5.2);
+  shape.lineTo(-1.25,5.2);
+  shape.bezierCurveTo(-1.6,4.5,-1.85,2.9,-1.82,.5);
+  shape.bezierCurveTo(-1.72,-2.1,-.8,-4.5,0,-5.8);
+
+  const mkHole=(e=0)=>{const h=new THREE.Path();[[-1-e,-2-e],[1+e,-2-e],[1+e,1.3+e],[.45+e,1.3+e],[.45+e,2.15+e],[-.45-e,2.15+e],[-.45-e,1.3+e],[-1-e,1.3+e]].forEach(([x,z],i)=>i?h.lineTo(x,z):h.moveTo(x,z));h.closePath();return h};
+  shape.holes.push(mkHole());
+
+  const deckGeo=new THREE.ShapeGeometry(shape,28);deckGeo.rotateX(Math.PI/2);
+  const TEAKD=TEAK.clone();TEAKD.side=THREE.DoubleSide;const deck=new THREE.Mesh(deckGeo,TEAKD);deck.position.y=1.155;deck.receiveShadow=true;BOAT.add(deck);
+
+  const hullShape=new THREE.Shape();
+  hullShape.moveTo(0,-5.8);
+  hullShape.bezierCurveTo(.8,-4.5,1.72,-2.1,1.82,.5);
+  hullShape.bezierCurveTo(1.85,2.9,1.6,4.5,1.25,5.2);
+  hullShape.lineTo(-1.25,5.2);
+  hullShape.bezierCurveTo(-1.6,4.5,-1.85,2.9,-1.82,.5);
+  hullShape.bezierCurveTo(-1.72,-2.1,-.8,-4.5,0,-5.8);hullShape.holes.push(mkHole(.16));
+  const hullGeo=new THREE.ExtrudeGeometry(hullShape,{depth:1.5,bevelEnabled:true,bevelThickness:.22,bevelSize:.16,bevelSegments:3});
+  hullGeo.rotateX(Math.PI/2);
+  const hull=new THREE.Mesh(hullGeo,HULLM);hull.position.y=.92;hull.castShadow=hull.receiveShadow=true;BOAT.add(hull);
+
+  const stripe=new THREE.Mesh(hullGeo,SM(0x1e5670,.4));stripe.scale.set(1.008,.12,1.005);stripe.position.y=.22;BOAT.add(stripe);
+  const rail=new THREE.Mesh(hullGeo,MAHOG);rail.scale.set(1.015,.09,1.008);rail.position.y=1.04;BOAT.add(rail);
+  bBox(.28,1.5,1.7,0,-.95,-.2,SM(0x1d2630,.6),0);
+  bBox(.12,1.2,.58,0,-.75,4.75,MAHOG,0);
+}
+
+bBox(1.65,.46,.14,0,.74,5.02,MAHOG);
+for(const s of[-1,1]){
+  bBox(.15,.42,2.85,s*1.12,1.1,3.55,MAHOG);
+  bBox(.46,.38,2.65,s*.82,.74,3.55,TEAK);
+  for(const z of[-4.2,-2.1,0,2.1,4.6])bCyl(.016,.64,s*1.56,1.28,z,SS,8);
+  bCyl(.008,9.2,s*1.56,1.56,.2,SS,6).rotation.x=Math.PI/2;
+}
+bBox(.22,.1,1.35,0,1.04,-5.95,MAHOG);
+bCyl(.018,.68,-.35,1.28,-5.35,SS,8);bCyl(.018,.68,.35,1.28,-5.35,SS,8);
+bBox(.72,.025,.025,0,1.58,-5.35,SS);
+
+const binnacle=new THREE.Group();binnacle.position.set(0,.94,4.42);BOAT.add(binnacle);
+bCyl(.11,.84,0,.42,0,SS,16,undefined,binnacle);
+const compassBowl=new THREE.Group();compassBowl.position.set(0,.9,0);binnacle.add(compassBowl);
+bCyl(.14,.14,0,0,0,BRZ,20,undefined,compassBowl);
+compassBowl.add(new THREE.Mesh(new THREE.SphereGeometry(.135,16,10,0,6.28,0,1.4),new THREE.MeshStandardMaterial({color:0xdff4ff,roughness:.08,transparent:true,opacity:.45})));
+const compassCard=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.01,24),SM(0x111111,.4,0,0x331105));compassCard.position.y=.02;compassBowl.add(compassCard);
+const northArrow=new THREE.Mesh(new THREE.BoxGeometry(.015,.015,.09),new THREE.MeshBasicMaterial({color:0xff4422}));northArrow.position.set(0,.03,-.03);compassCard.add(northArrow);
+
+const instC=cv((x,w)=>{x.fillStyle='#140705';x.fillRect(0,0,w,w)},256);
+const instT=new THREE.CanvasTexture(instC);instT.colorSpace=THREE.SRGBColorSpace;
+const instScreen=new THREE.Mesh(new THREE.PlaneGeometry(.25,.16),new THREE.MeshBasicMaterial({map:instT}));
+instScreen.position.set(0,.74,.12);instScreen.rotation.x=-.45;binnacle.add(instScreen);
+function updateInst(){
+  const x=instC.getContext('2d');x.fillStyle='#190705';x.fillRect(0,0,256,256);
+  x.strokeStyle='#b33a2b';x.lineWidth=4;x.strokeRect(6,6,244,244);
+  x.fillStyle='#ff6b4a';x.font='bold 34px monospace';x.textAlign='left';
+  const hdg=Math.round(((-boat.yaw*180/Math.PI)%360+360)%360);
+  x.fillText(`HDG ${String(hdg).padStart(3,'0')}°`,20,56);
+  x.fillText(`SOG ${boat.speed.toFixed(1)} kt`,20,108);
+  const awa=Math.round(Math.abs(boat.awa*180/Math.PI));
+  const side=boat.awa>=0?'STBD':'PORT';
+  x.fillText(`AWA ${awa}° ${side}`,20,160);
+  x.fillText(boat.autoTrim?'AUTO-TRIM ON':'MANUAL TRIM',20,212);
+  instT.needsUpdate=true;
+}
+const wheelGroup=new THREE.Group();wheelGroup.position.set(0,.7,.18);binnacle.add(wheelGroup);
+wheelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(.44,.025,10,32),MAHOG));
+for(let i=0;i<6;i++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.012,.016,.88,8),MAHOG);sp.rotation.z=i*Math.PI/3;wheelGroup.add(sp)}
+bCyl(.09,.16,1.12,1.38,3.35,BRZ,16);bCyl(.09,.16,-1.12,1.38,3.35,BRZ,16);
+
+/* ---------- Cozy Wooden Cabin: panelled saloon, bunk, settee & table, galley, nav desk, lantern, companionway ---------- */
+let cabinK=0;const PI=Math.PI;
+const CAB=new THREE.Group();BOAT.add(CAB);
+const bx=(w,h,d,x,y,z,m)=>bBox(w,h,d,x,y,z,m,1,CAB),cy=(r,h,x,y,z,m,s=14,r2)=>bCyl(r,h,x,y,z,m,s,r2,CAB);
+const FAB=(c,r=.92)=>SM(c,r),COPPER=SM(0xb9683a,.3,.9),srgb=t=>(t.colorSpace=THREE.SRGBColorSpace,t);
+const GLASS=new THREE.MeshStandardMaterial({color:0x9ccbe0,roughness:.05,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false});
+const WARM=new THREE.MeshBasicMaterial({color:new THREE.Color(7,3.2,.8)});
+for(const s of[-1,1]){
+  bx(.12,.14,4.4,s*1.07,1.22,.05,MAHOG);bx(.12,.16,4.4,s*1.07,1.7,.05,MAHOG);
+  for(const z of[-2.1,-.9,.3,1.5,2.2])bx(.12,.36,.2,s*1.07,1.46,z,MAHOG);
+  [[-1.5,1],[-.3,1],[.9,1],[1.85,.5]].forEach(([z,w],i)=>{
+    const g=new THREE.Mesh(new THREE.PlaneGeometry(w,.34),GLASS);g.rotation.y=PI/2;g.position.set(s*1.07,1.46,z);CAB.add(g);
+    if(i<3){cy(.01,w,s*.98,1.65,z,BRZ,6).rotation.x=PI/2;for(const d of[-.3,.3])bx(.02,.32,.26,s*.98,1.47,z+d,FAB(0xb44a33))}
+  });
+  bx(.04,1.34,3.3,s*.97,.47,-.35,CEDAR);bx(.07,.05,3.3,s*.97,1.14,-.35,MAHOG);bx(.05,.1,3.3,s*.97,-.15,-.35,MAHOG);
+  bx(.05,1.4,.9,s*.47,.45,1.72,MAHOG);bx(.62,.64,.12,s*.69,1.46,2.2,MAHOG);bx(.5,1.9,.08,s*.75,.75,1.3,CEDAR);
+  bx(.62,.1,.95,s*.8,1.78,1.8,TEAK);cy(.012,3.1,s*.88,1.93,-.4,SS,6).rotation.x=PI/2;
+}
+bx(.8,.1,.12,0,1.74,2.2,MAHOG);bx(2.4,.64,.12,0,1.46,-2.15,MAHOG);bx(2.0,1.9,.08,0,.75,-2.0,CEDAR);
+bx(2.4,.1,3.5,0,1.78,-.4,TEAK);bx(2.0,.03,3.3,0,1.715,-.35,CEDAR);
+for(const z of[-1.8,-1,-.2,.6])bx(2,.07,.1,0,1.68,z,MAHOG);
+bx(.7,.14,.7,0,1.9,-1.0,MAHOG);{const sk=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),GLASS);sk.rotation.x=-PI/2;sk.position.set(0,1.98,-1);CAB.add(sk)}
+bx(2.0,.06,4.1,0,-.23,0,TEAK);
+{const rug=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.6),RUGM);rug.rotation.x=-PI/2;rug.position.set(.05,-.195,-.3);rug.receiveShadow=true;CAB.add(rug)}
+[[2.0,.82],[1.8,.5],[1.6,.18],[1.4,-.12]].forEach(([z,y])=>bx(.86,.05,.24,0,y,z,TEAK));
+/* port bunk */
+bx(.82,.42,2.0,-.58,0,-.95,MAHOG);bx(.78,.16,1.9,-.58,.29,-.95,FAB(0x1f4e6b));bx(.5,.1,.3,-.58,.42,-1.7,FAB(0xe8dfc8));
+bx(.76,.05,1.0,-.58,.4,-.55,FAB(0x8a2c20));bx(.7,.02,1.0,-.58,.43,-.55,FAB(0xd4a448));bx(.03,.12,2.0,-.17,.45,-.95,MAHOG);bx(.82,.5,.06,-.58,.45,-1.97,MAHOG);
+for(const z of[-1.5,-.9,-.3])cy(.015,.03,-.17,0,z,BRZ,8).rotation.z=PI/2;
+/* starboard settee, table, bookshelf */
+bx(.45,.5,1.6,.74,.05,-1.1,MAHOG);bx(.42,.12,1.55,.74,.36,-1.1,FAB(0x6e2b22));bx(.1,.5,1.5,.9,.62,-1.1,FAB(0x7a3b2a));
+cy(.03,.55,.45,.5,-1.1,MAHOG,10);bx(.42,.04,.9,.5,.79,-1.1,CEDAR);
+cy(.02,.1,.42,.86,-.95,FAB(0xf2e6c4,.7),10);{const c=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),WARM);c.position.set(.42,.93,-.95);CAB.add(c)}
+cy(.035,.07,.6,.85,-1.25,SM(0xeadbb6,.4),12);bx(.16,.05,.22,.5,.83,-1.4,FAB(0x4a2a58,.7));bx(.14,.04,.2,.52,.875,-1.4,FAB(0x2f5a32,.7));
+for(const y of[1.0,1.38])bx(.18,.04,1.2,.88,y,-1.1,MAHOG);bx(.18,.4,.04,.88,1.2,-1.7,MAHOG);bx(.18,.4,.04,.88,1.2,-.5,MAHOG);
+{const bk=[0x7a241c,0x1e4d68,0x2f5a32,0x8a5a24,0x4a2a58,0x9a3628,0x23303c];
+ for(const y of[1.0,1.38])for(let i=0,z=-1.64;i<14;i++){const w=.04+Math.random()*.03,h=.2+Math.random()*.1;bx(.14,h,w,.88,y+.02+h/2,z+w/2,SM(bk[(i*3+(y>1.1?2:0))%7],.8));z+=w+.005}}
+cy(.08,.025,.955,1.2,.05,BRZ,24).rotation.z=PI/2;cy(.065,.027,.953,1.2,.05,SM(0xefe6cf,.6),24).rotation.z=PI/2;
+{const t=srgb(new THREE.CanvasTexture(cv((x,w)=>{const g=x.createLinearGradient(0,0,0,w);g.addColorStop(0,'#e8b06a');g.addColorStop(.55,'#f4d9a0');g.addColorStop(.56,'#1e5670');g.addColorStop(1,'#0c2a3c');x.fillStyle=g;x.fillRect(0,0,w,w);x.fillStyle='#f4ecda';x.beginPath();x.moveTo(150,170);x.lineTo(150,90);x.lineTo(210,170);x.fill();x.fillStyle='#5a381e';x.fillRect(135,170,95,10)},256)));
+ bx(.5,.36,.03,0,1.0,-1.94,MAHOG);const p=new THREE.Mesh(new THREE.PlaneGeometry(.42,.28),new THREE.MeshStandardMaterial({map:t,roughness:.7}));p.position.set(0,1.0,-1.92);CAB.add(p)}
+/* port galley */
+bx(.66,.8,1.0,-.65,.2,.8,MAHOG);bx(.7,.04,1.04,-.65,.62,.8,TEAK);bx(.3,.02,.34,-.62,.645,.4,DARK);cy(.01,.2,-.82,.74,.4,SS,8);
+const stoveGroup=new THREE.Group();stoveGroup.position.set(-.64,.64,.98);CAB.add(stoveGroup);
+bBox(.44,.1,.4,0,.05,0,SS,1,stoveGroup);
+const burnerFlame=new THREE.Mesh(new THREE.CylinderGeometry(.07,.055,.04,16),new THREE.MeshBasicMaterial({color:new THREE.Color(1.2,3.8,9)}));burnerFlame.position.y=.12;burnerFlame.visible=false;stoveGroup.add(burnerFlame);
+bCyl(.12,.16,0,.2,0,COPPER,18,.08,stoveGroup);bCyl(.025,.06,0,.3,0,COPPER,8,undefined,stoveGroup);
+bCyl(.015,.14,.14,.25,0,COPPER,8,undefined,stoveGroup).rotation.z=-.9;
+{const h=new THREE.Mesh(new THREE.TorusGeometry(.07,.01,6,14,PI),SM(0x2a1a10,.6));h.position.set(0,.3,0);stoveGroup.add(h)}
+cy(.04,.28,-.82,.78,.55,SM(0x1f4222,.15),12,.02);cy(.065,.2,-.62,.73,.55,SM(0xc89a56,.9),12).rotation.z=PI/2;
+bx(.16,.03,.8,-.9,1.1,.8,MAHOG);for(const z of[.55,.67,.79])cy(.03,.06,-.9,1.145,z,SM(0xeadbb6,.4),12);
+bx(.24,.2,.3,.74,.52,-1.55,FAB(0x8a1f1f));bx(.04,.22,.3,.62,.52,-1.55,DARK);bx(.04,.22,.3,.86,.52,-1.55,DARK);bx(.4,.34,.03,-.55,1.0,-1.94,MAHOG);{const k=new THREE.Mesh(new THREE.TorusKnotGeometry(.06,.014,64,8),SM(0xd6c39a,.9));k.position.set(-.55,1.0,-1.91);CAB.add(k)}bBox(.2,.04,.06,1.32,1.17,1.0,BRZ);
+cy(.04,.07,-.9,1.145,1.0,SM(0xb5532e,.8),12);{const l=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),SM(0x2f6a35,.8));l.position.set(-.9,1.22,1.0);CAB.add(l)}
+/* starboard nav desk + VHF */
+bx(.6,.75,1.0,.7,.17,.8,MAHOG);bx(.58,.03,.95,.7,.57,.8,CEDAR);
+{const t=srgb(new THREE.CanvasTexture(cv((x,w)=>{x.fillStyle='#e6d5ad';x.fillRect(0,0,w,w);x.strokeStyle='#1e5670';x.lineWidth=3;x.strokeRect(18,18,w-36,w-36);x.beginPath();x.arc(128,128,75,0,7);x.stroke();for(let i=0;i<12;i++){const a=i/12*6.28;x.moveTo(128,128);x.lineTo(128+Math.cos(a)*90,128+Math.sin(a)*90)}x.stroke()},256)));
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(.46,.8),new THREE.MeshStandardMaterial({map:t,roughness:.85}));c.rotation.x=-PI/2;c.position.set(.7,.59,.8);CAB.add(c)}
+cy(.004,.22,.78,.6,.6,BRZ,6).rotation.z=PI/2;
+bx(.2,.14,.3,.9,.98,.95,DARK);{const l=new THREE.Mesh(new THREE.PlaneGeometry(.16,.05),new THREE.MeshBasicMaterial({color:0xff5533}));l.rotation.y=-PI/2;l.position.set(.795,.99,.95);CAB.add(l)}
+cy(.015,.18,.8,.7,1.15,DARK,8);
+/* hanging oil lantern (sways with the boat) + bunk reading light */
+const cabinLamp=new THREE.Group();cabinLamp.position.set(0,1.7,-.1);BOAT.add(cabinLamp);
+bCyl(.006,.2,0,-.1,0,BRZ,6,undefined,cabinLamp);bCyl(.07,.05,0,-.22,0,BRZ,14,undefined,cabinLamp);bCyl(.06,.04,0,-.4,0,BRZ,14,undefined,cabinLamp);
+{const ch=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.14,14,1,true),GLASS);ch.position.y=-.32;cabinLamp.add(ch)}
+const lampFlame=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),WARM);lampFlame.position.y=-.33;cabinLamp.add(lampFlame);
+const cabinLight=new THREE.PointLight(0xffa448,4.2,9,1.3);cabinLight.position.y=-.34;cabinLamp.add(cabinLight);
+const bunkLight=new THREE.PointLight(0xffb870,1.6,4,1.5);bunkLight.position.set(-.58,1.0,-1.75);CAB.add(bunkLight);cy(.03,.09,-.58,1.05,-1.93,BRZ,10);const bunkBulb=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),WARM);bunkBulb.position.set(-.58,1.0,-1.9);CAB.add(bunkBulb);bunkLight.visible=bunkBulb.visible=false;
+let cabinDoorOpen=true;
+const doorPivotL=new THREE.Group(),doorPivotR=new THREE.Group();doorPivotL.position.set(-.38,1.43,2.2);doorPivotR.position.set(.38,1.43,2.2);BOAT.add(doorPivotL,doorPivotR);
+bBox(.38,.54,.05,.19,0,0,MAHOG,1,doorPivotL);bBox(.38,.54,.05,-.19,0,0,MAHOG,1,doorPivotR);
+bCyl(.018,.05,.33,0,.04,BRZ,8,undefined,doorPivotL);bCyl(.018,.05,-.33,0,.04,BRZ,8,undefined,doorPivotR);
+function setDoorAngle(o){cabinDoorOpen=o;doorPivotL.rotation.y=o?-1.5:0;doorPivotR.rotation.y=o?1.5:0}setDoorAngle(true);
+
+bCyl(.14,.22,0,1.08,-5.05,BRZ,14);
+const anchorMesh=new THREE.Group();anchorMesh.position.set(0,1.0,-5.75);BOAT.add(anchorMesh);
+bBox(.08,.08,.75,0,0,0,SS,1,anchorMesh);
+bBox(.55,.06,.12,0,-.06,-.28,SS,1,anchorMesh);
+
+/* ---------- Mast, Boom, Rigging & Dynamic Sail Shaders ---------- */
+const RIG=new THREE.Group();RIG.position.set(0,.94,-2.35);BOAT.add(RIG);
+bCyl(.088,11.6,0,5.8,0,MAHOG,18,.055,RIG);
+bBox(1.95,.05,.08,0,6.4,0,MAHOG,1,RIG);
+for(const s of[-1,1]){
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,11.5,6),SS);
+  sh.position.set(s*.76,5.7,.2);sh.rotation.z=s*.125;RIG.add(sh);
+}
+const forestay=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,11.8,6),SS);
+forestay.position.set(0,5.6,-1.75);forestay.rotation.x=-.295;RIG.add(forestay);
+
+const windex=new THREE.Group();windex.position.set(0,11.75,0);RIG.add(windex);
+windex.add(new THREE.Mesh(new THREE.BoxGeometry(.02,.03,.68),new THREE.MeshBasicMaterial({color:0xff4422})));
+
+const telltales=[];
+for(const s of[-1,1]){
+  const tt=new THREE.Mesh(new THREE.BoxGeometry(.016,.022,.45),new THREE.MeshBasicMaterial({color:s>0?0x44dd66:0xff4433}));
+  tt.position.set(s*1.16,2.2,.2);RIG.add(tt);telltales.push(tt);
+}
+
+const DACRON=M('dacron',1,1,{r:.85,ds:true});
+function makeSailMat(){
+  const u={uTime:{value:0},uCamber:{value:.55},uLuff:{value:0}};
+  const m=DACRON.clone();
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.uTime=u.uTime;sh.uniforms.uCamber=u.uCamber;sh.uniforms.uLuff=u.uLuff;
+    sh.vertexShader='uniform float uTime,uCamber,uLuff;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    float hNorm=clamp(uv.y,0.,1.);
+    float cNorm=clamp(uv.x,0.,1.);
+    float belly=sin(cNorm*3.14159)*sin(hNorm*2.6+.25)*uCamber*.85;
+    float flutter=sin(uTime*14.+hNorm*9.+cNorm*14.)*(1.-cNorm*.6)*uLuff*.32;
+    transformed.x+=belly+flutter;`);
+  };
+  return{m,u};
+}
+const mainSailObj=makeSailMat(),jibSailObj=makeSailMat();let mainMesh=null,jibMesh=null;
+
+const boomPivot=new THREE.Group();boomPivot.position.set(0,1.4,.08);RIG.add(boomPivot);
+bCyl(.055,4.25,0,0,2.12,MAHOG,12,undefined,boomPivot).rotation.x=Math.PI/2;
+{
+  const mg=new THREE.PlaneGeometry(4.0,9.5,16,24);
+  const p=mg.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const vx=p.getX(i)+2.0,vy=p.getY(i)+4.75,hT=vy/9.5,chord=4.0*(1-hT*.76),uX=vx/4.0;
+    p.setXYZ(i,0,vy,uX*chord);
+  }
+  mg.computeVertexNormals();
+  const ms=new THREE.Mesh(mg,mainSailObj.m);ms.castShadow=true;ms.frustumCulled=false;boomPivot.add(ms);mainMesh=ms;
+}
+
+const jibPivot=new THREE.Group();jibPivot.position.set(0,.45,-3.35);RIG.add(jibPivot);
+{
+  const jg=new THREE.PlaneGeometry(3.15,9.8,14,20);
+  const p=jg.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const vx=p.getX(i)+1.575,vy=p.getY(i)+4.9,hT=vy/9.8,chord=3.15*(1-hT*.97),uX=vx/3.15;
+    p.setXYZ(i,0,vy,uX*chord+hT*3.15);
+  }
+  jg.computeVertexNormals();
+  const js=new THREE.Mesh(jg,jibSailObj.m);js.castShadow=true;js.frustumCulled=false;jibPivot.add(js);jibMesh=js;
+}
+
+/* ---------- Rain & Spray Particles ---------- */
+const PN=touch?1000:2000,pg=new THREE.BufferGeometry(),pp=new Float32Array(PN*3);
+for(let i=0;i<PN;i++){pp[i*3]=rnd(-18,18);pp[i*3+1]=rnd(-2,16);pp[i*3+2]=rnd(-18,18)}
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const pm=new THREE.PointsMaterial({color:0xbcd0e6,size:2,sizeAttenuation:false,transparent:true,opacity:.65,depthWrite:false});
+const parts=new THREE.Points(pg,pm);parts.frustumCulled=false;parts.visible=false;scene.add(parts);
+
+/* ---------- Weather, Clouds, Wind & Swell Comfort Controls ---------- */
+const TOD={
+  mane:{el:.34,az:-1.25,sc:0xffd9a0,si:2.5,top:0x5a94ce,hor:0xf2c9a0,fog:0xe0c7a8,hi:.62,ex:.98,n:0},
+  meridies:{el:1.22,az:.35,sc:0xfff6e6,si:3.5,top:0x2a74c8,hor:0xb8d8f0,fog:0xcfe2f0,hi:.76,ex:1.0,n:0},
+  vesper:{el:.14,az:1.3,sc:0xff8538,si:2.0,top:0x323b75,hor:0xf0864b,fog:0xbd856b,hi:.46,ex:.94,n:0},
+  nox:{el:.75,az:.6,sc:0x8fa8ff,si:.55,top:0x03060f,hor:0x111c36,fog:0x070d1c,hi:.18,ex:.9,n:1}
+};
+const WX={
+  serenum:{d:.0009,g:0,w:0,wind:10,swell:20,cloud:.28},
+  brevis:{d:.0014,g:.12,w:0,wind:14,swell:35,cloud:.58},
+  pluvia:{d:.0042,g:.45,w:1,wind:18,swell:50,cloud:.88},
+  nebula:{d:.011,g:.30,w:0,wind:6,swell:10,cloud:.72}
+};
+let tod='mane',wx_='serenum',targetWind=10,targetSwell=0.22;
+const cur={si:2.5,top:new THREE.Color(),hor:new THREE.Color(),fog:new THREE.Color(),sc:new THREE.Color(),hi:.62,ex:.98,d:.0009,n:0,el:.34,az:-1.25,wind:10,sea:.22,cloud:.28};
+const tmp=new THREE.Color(),GREY=new THREE.Color(0x88929b);
+
+function atmo(dt,snap){
+  const T=TOD[tod],W=WX[wx_],k=snap?1:Math.min(1,dt*1.2),gm=W.g;
+  const L=(c,t)=>{tmp.set(t).lerp(GREY,gm);c.lerp(tmp,k)};
+  L(cur.top,T.top);L(cur.hor,T.hor);L(cur.fog,T.fog);cur.sc.lerp(tmp.set(T.sc),k);
+  const lr=(a,b)=>a+(b-a)*k;
+  cur.si=lr(cur.si,T.si*(1-gm*.55));cur.hi=lr(cur.hi,T.hi*(1+gm*.3));cur.ex=lr(cur.ex,T.ex);
+  cur.d=lr(cur.d,W.d);cur.n=lr(cur.n,T.n);cur.el=lr(cur.el,T.el);cur.az=lr(cur.az,T.az);
+  cur.wind=lr(cur.wind,targetWind);cur.sea=lr(cur.sea,targetSwell);swellFactor=.3+cur.sea*2+cur.wind*.02;
+  cur.cloud=lr(cur.cloud,W.cloud);
+  const dir=new THREE.Vector3(Math.cos(cur.el)*Math.sin(cur.az),Math.sin(cur.el),Math.cos(cur.el)*Math.cos(cur.az)).normalize();
+  sun.position.copy(boat.pos).addScaledVector(dir,65);sun.target.position.copy(boat.pos);
+  sun.color.copy(cur.sc);sun.intensity=cur.si;hemi.intensity=cur.hi*(1-(.62+(LT.main?0:.25))*cabinK);
+  R.toneMappingExposure=cur.ex;scene.fog.color.copy(cur.fog);scene.fog.density=cur.d;
+  skyU.top.value.copy(cur.top);skyU.hor.value.copy(cur.hor);skyU.sd.value.copy(dir);skyU.night.value=cur.n;skyU.cloudCov.value=cur.cloud;
+  seaU.uSunDir.value.copy(dir);seaU.uSunCol.value.copy(cur.sc);seaU.uSkyTop.value.copy(cur.top);
+  seaU.uSkyHor.value.copy(cur.hor);seaU.uFogCol.value.copy(cur.fog);seaU.uFogDens.value=cur.d;
+  seaU.uNight.value=cur.n;seaU.uAmp.value=swellFactor;seaU.uWind.value=cur.wind;
+  bloom.strength=.26+cur.n*.22;
+}
+
+/* ---------- Smooth, Nausea-Free Sailing Physics ---------- */
+const boat={
+  pos:new THREE.Vector3(0,0,0),
+  vel:new THREE.Vector3(0,0,-2.3),
+  yaw:0,
+  yawRate:0,
+  rudder:0,
+  mainTrim:.48,
+  jibTrim:.48,
+  autoTrim:true,
+  heel:0,
+  pitch:0,
+  speed:4.5,
+  awa:1.35,
+  aws:10,
+  luffing:0,
+  vaneHeading:0,
+  stoveLit:false
+};
+const trueWindDir=1.35;
+
+function updateSailing(dt){
+  if(!atHelm){
+    const err=normA(boat.vaneHeading-boat.yaw);
+    boat.rudder=clamp(err*1.8,-.55,.55);
+  }
+  const fwd=new THREE.Vector3(-Math.sin(boat.yaw),0,-Math.cos(boat.yaw));
+  const right=new THREE.Vector3(Math.cos(boat.yaw),0,-Math.sin(boat.yaw));
+  const fwdSpeed=boat.vel.dot(fwd);
+  const latSpeed=boat.vel.dot(right);
+  boat.speed=Math.hypot(fwdSpeed,latSpeed)*1.94384;
+
+  const twTo=new THREE.Vector3(-Math.sin(trueWindDir+Math.PI),0,-Math.cos(trueWindDir+Math.PI)).multiplyScalar(cur.wind*.5144);
+  const awVec=twTo.clone().sub(boat.vel);
+  boat.aws=awVec.length()*1.94384;
+  const awFromWorld=Math.atan2(-awVec.x,-awVec.z)+Math.PI;
+  boat.awa=normA(awFromWorld-boat.yaw);
+
+  windex.rotation.y=boat.awa;
+  const absAwa=Math.abs(boat.awa);
+  const windSide=boat.awa>=0?1:-1;
+
+  const optTrim=clamp((absAwa-.55)/2.3,0.08,0.95);
+  if(boat.autoTrim){
+    boat.mainTrim+=(optTrim-boat.mainTrim)*Math.min(1,dt*2.5);
+    boat.jibTrim+=(optTrim-boat.jibTrim)*Math.min(1,dt*2.5);
+  }
+  const mainErr=Math.abs(boat.mainTrim-optTrim);
+  const jibErr=Math.abs(boat.jibTrim-optTrim);
+
+  const inIrons=absAwa<.56;
+  const targetLuff=inIrons?1:clamp((mainErr+jibErr)*.7-.22,0,1);
+  boat.luffing+=(targetLuff-boat.luffing)*Math.min(1,dt*5);
+
+  const boomMaxAngle=(0.14+boat.mainTrim*1.25)*(-windSide);
+  boomPivot.rotation.y+=(boomMaxAngle-boomPivot.rotation.y)*Math.min(1,dt*4);
+  jibPivot.rotation.y+=((0.18+boat.jibTrim*1.1)*(-windSide)-jibPivot.rotation.y)*Math.min(1,dt*4);
+
+  mainSailObj.u.uTime.value=simTime;
+  mainSailObj.u.uCamber.value=(.25+(1-boat.luffing)*.65)*(-windSide);
+  mainSailObj.u.uLuff.value=boat.luffing;
+  jibSailObj.u.uTime.value=simTime+1.3;
+  jibSailObj.u.uCamber.value=(.25+(1-boat.luffing)*.6)*(-windSide);
+  jibSailObj.u.uLuff.value=boat.luffing;
+
+  telltales.forEach((tt,i)=>{
+    tt.rotation.y=boat.awa+Math.sin(simTime*16+i)*boat.luffing*.6;
+  });
+
+  let drive=0.25,sideForce=0;
+  if(!inIrons && cur.wind>0.5){
+    const eff=Math.max(.35,1-(mainErr+jibErr)*.55)*(.1+.9*(SAIL.m*.62+SAIL.j*.38));
+    const windP=Math.pow(clamp(boat.aws/11,0,1.7),1.35);
+    drive=Math.sin(absAwa*.95)*windP*eff*4.0;
+    sideForce=Math.cos(absAwa*.55)*windP*eff*2.2*(-windSide);
+  }else if(cur.wind<=0.5){
+    drive=0;
+  }
+
+  const dragFwd=fwdSpeed*Math.abs(fwdSpeed)*.25+fwdSpeed*.18;
+  const dragLat=latSpeed*4.8;
+  boat.vel.addScaledVector(fwd,(drive-dragFwd)*dt);
+  boat.vel.addScaledVector(right,(sideForce*.18-dragLat)*dt);
+  if(ANCH.down){const d=boat.pos.clone().sub(ANCH.pos);boat.vel.addScaledVector(d,-1.4*dt);boat.vel.multiplyScalar(1-Math.min(1,dt*1.8))}
+  boat.pos.addScaledVector(boat.vel,dt);
+
+  const steerPower=clamp(Math.abs(fwdSpeed)/1.6,.35,1.3)*Math.sign(fwdSpeed||1);
+  boat.yawRate+=(boat.rudder*steerPower*.68-boat.yawRate)*Math.min(1,dt*4.5);
+  boat.yaw=normA(boat.yaw+boat.yawRate*dt);
+  wheelGroup.rotation.z=-boat.rudder*3.2;
+
+  const hBow=waveHeight(boat.pos.x-Math.sin(boat.yaw)*4.8,boat.pos.z-Math.cos(boat.yaw)*4.8);
+  const hStern=waveHeight(boat.pos.x+Math.sin(boat.yaw)*4.8,boat.pos.z+Math.cos(boat.yaw)*4.8);
+  const hPort=waveHeight(boat.pos.x-Math.cos(boat.yaw)*1.6,boat.pos.z+Math.sin(boat.yaw)*1.6);
+  const hStbd=waveHeight(boat.pos.x+Math.cos(boat.yaw)*1.6,boat.pos.z-Math.sin(boat.yaw)*1.6);
+
+  const heave=(hBow+hStern+hPort+hStbd)*.25;
+  const wavePitch=clamp(Math.atan2(hBow-hStern,9.6),-.07,.07);
+  const waveRoll=clamp(Math.atan2(hPort-hStbd,3.2),-.09,.09);
+  const sailHeel=clamp(sideForce*.05,-.16,.16);
+
+  boat.pitch+=(wavePitch-boat.pitch)*Math.min(1,dt*2.4);
+  boat.heel+=((waveRoll+sailHeel)-boat.heel)*Math.min(1,dt*2.2);
+
+  BOAT.position.set(boat.pos.x,heave,boat.pos.z);
+  BOAT.rotation.order='YXZ';
+  BOAT.rotation.set(boat.pitch,boat.yaw,boat.heel);
+
+  compassBowl.rotation.set(-boat.pitch*.85,0,-boat.heel*.85);
+  compassCard.rotation.y=-boat.yaw;
+  cabinLamp.rotation.set(-boat.pitch*.85,0,-boat.heel*.85);
+
+  seaU.uTime.value=simTime;
+  seaU.uBoatPos.value.copy(boat.pos);
+  seaU.uBoatYaw.value=boat.yaw;
+  seaU.uBoatSpeed.value=boat.speed;
+  updateInst();
+}
+
+/* ---------- Full-Boat Walkability (Cockpit, Side Decks, Foredeck Bow & Wooden Cabin) ---------- */
+const P={p:new THREE.Vector3(0,2.45,4.6),yaw:0,pit:-.1,rest:false};
+BOAT.add(cam);
+let atHelm=true,paused=true,vnOpen=false,vnCh=[],binoOn=false;
+
+function okBoat(x,z){
+  const ax=Math.abs(x);
+  if(z>=2.3&&z<=4.88&&ax<=.72)return{ok:true,y:2.45};
+  if(z>=-5.35&&z<2.8){const wo=z<-2.2?clamp((z+5.85)*.45,.36,1.48):1.48,roof=z>-2.25&&z<2.3;if(ax<=wo&&(!roof||ax>=1.2))return{ok:true,y:2.45}}
+  if(ax<=.38&&z>=1.3&&z<2.3&&cabinDoorOpen)return{ok:true,y:1.26+clamp((z-1.3)/.95,0,1)*1.19};
+  if(z>=-1.85&&z<1.3&&ax<=.9){
+    if(x<-.14&&z<-.02||x<-.3&&z>.3||x>.3&&z>.4||x>.3&&z<-.25)return{ok:false,y:1.26};
+    return{ok:true,y:1.26};
+  }
+  return{ok:false,y:2.45};
+}
+
+/* ---------- Natural Ocean, Hull & Cabin Audio ---------- */
+let AC=null,A={},muted=false;
+function audioInit(){
+  if(AC)return;
+  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const m=AC.createGain();m.gain.value=.8;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=14000;
+  const rl=AC.sampleRate*1.8,ib=AC.createBuffer(2,rl,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,3)}
+  const cvb=AC.createConvolver();cvb.buffer=ib;const wet=AC.createGain();wet.gain.value=.08;
+  m.connect(lp);lp.connect(AC.destination);lp.connect(cvb);cvb.connect(wet);wet.connect(AC.destination);A.m=m;A.lp=lp;A.wet=wet;
+  const mkb=pink=>{const L=AC.sampleRate*4,N=4800,b=AC.createBuffer(1,L,AC.sampleRate),d=b.getChannelData(0);let b0=0,b1=0,b2=0;
+    for(let i=0;i<L;i++){const w=Math.random()*2-1;
+      if(pink){b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.950*b2+w*.048;d[i]=(b0+b1+b2+w*.18)*1.4}
+      else{b0=b0*.94+w*.06;d[i]=b0*3.5}}
+    for(let i=0;i<N;i++){const t=i/N;d[i]=d[i]*t+d[L-N+i]*(1-t)}return b};
+  A.pink=mkb(1);A.brown=mkb(0);
+  const lay=(buf,t,f,q)=>{const s=AC.createBufferSource();s.buffer=buf;s.loop=true;const fl=AC.createBiquadFilter();fl.type=t;fl.frequency.value=f;fl.Q.value=q;
+    const g=AC.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(m);s.start(0,Math.random()*3);g.f=fl;return g};
+  A.wind=lay(A.pink,'bandpass',420,.45);A.wash=lay(A.pink,'lowpass',650,.3);A.hiss=lay(A.pink,'highpass',3200,.3);
+  A.wake=lay(A.pink,'bandpass',700,.4);A.rain=lay(A.pink,'bandpass',2200,.3);A.hum=lay(A.brown,'lowpass',90,.5);
+  {const o=AC.createOscillator(),d=AC.createGain();o.frequency.value=.09;d.gain.value=.035;o.connect(d);d.connect(A.wash.gain);o.start();
+   const o2=AC.createOscillator(),d2=AC.createGain();o2.frequency.value=.17;d2.gain.value=.015;o2.connect(d2);d2.connect(A.wash.gain);o2.start()}
+  const loop=(fn,a,b)=>{const f=()=>{if(AC&&!muted&&!document.hidden)try{fn()}catch(e){}setTimeout(f,a+Math.random()*(b-a))};setTimeout(f,a+Math.random()*b)};
+  loop(()=>{if(Math.random()<.5)woodCreak()},2600,7000);
+  loop(()=>{if(tod!='nox'&&!P.rest&&Math.random()<.45)gullCall()},5000,13000);
+  loop(()=>{if(boat.speed>1)hullSlap()},900,2600);
+  loop(()=>{if(boat.speed>1.5)bloop()},350,1300);
+  loop(()=>{if(Math.random()<.5)tink()},2500,7000);
+  loop(()=>{if(boat.luffing>.35)sailFlap()},220,420);
+  loop(()=>{A.gust=.55+Math.random()*.9;A.wind.f.frequency.setTargetAtTime(280+Math.random()*420,AC.currentTime,1.5)},3000,6500);
+}
+const inCab=()=>P.p.y<1.55;
+function woodCreak(){const t=AC.currentTime,d=.5+Math.random()*.9,o=AC.createOscillator(),v=AC.createOscillator(),vg=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain(),f0=60+Math.random()*50;
+  o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*(.8+Math.random()*.5),t+d);
+  v.frequency.value=9+Math.random()*8;vg.gain.value=f0*.07;v.connect(vg);vg.connect(o.frequency);
+  f.type='bandpass';f.frequency.value=180+Math.random()*260;f.Q.value=5;
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.05*(inCab()?1.7:1),t+d*.3);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(f);f.connect(g);g.connect(A.m);o.start(t);v.start(t);o.stop(t+d+.05);v.stop(t+d+.05)}
+function gullCall(){const t0=AC.currentTime,n=2+Math.floor(Math.random()*2),b=1500+Math.random()*350;
+  for(let i=0;i<n;i++){const t=t0+i*(.21+Math.random()*.06),o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),v=AC.createOscillator(),vg=AC.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(b*1.3,t);o.frequency.exponentialRampToValueAtTime(b*.85,t+.18);v.frequency.value=28;vg.gain.value=40;v.connect(vg);vg.connect(o.frequency);
+    f.type='bandpass';f.frequency.value=2300;f.Q.value=2.5;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.014,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+    o.connect(f);f.connect(g);g.connect(A.m);o.start(t);v.start(t);o.stop(t+.22);v.stop(t+.22)}}
+function hullSlap(){nz(.45+Math.random()*.4,380+Math.random()*300,(.03+swellFactor*.03)*(inCab()?1.5:1),'lowpass',.8);tone(62+Math.random()*20,.3,.03*clamp(swellFactor,.3,1.5))}
+function bloop(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=380+Math.random()*380;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2,t+.09);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.016,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+.14)}
+function tink(){tone(2400+Math.random()*1400,.16,.01);setTimeout(()=>tone(3900+Math.random()*900,.1,.005),6)}
+function sailFlap(){nz(.12,500+Math.random()*500,.05*boat.luffing,'bandpass',.9);tone(95,.12,.025*boat.luffing)}
+function whistle(){tone(2350,1.4,.016);nz(1.4,3500,.018,'bandpass',3)}
+function nz(dur,f,vol,type='lowpass',q=1){if(!AC)return;const s=AC.createBufferSource();s.buffer=A.pink;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(fl);fl.connect(g);g.connect(A.m);s.start(t,Math.random()*2);s.stop(t+dur)}
+function tone(f,dur,vol){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(A.m);o.start(t);o.stop(t+dur)}
+
+const S={
+  rope:()=>nz(.26,820,.075,'bandpass',1.4),
+  step:()=>nz(.1,P.p.y<1.55?320:500,.06,'lowpass'),
+  door:()=>{nz(.22,280,.08,'lowpass');tone(140,.18,.03);woodCreak()},
+  stove:()=>{nz(.5,920,.065,'bandpass',1.2);tone(180,.35,.03)},
+  boil:()=>{nz(1.8,1550,.06,'bandpass',1.8);setTimeout(whistle,1500)},
+  pour:()=>nz(1.2,1250,.08,'bandpass',1.6),
+  radio:()=>{nz(.55,1850,.07,'bandpass',1.2);setTimeout(()=>tone(784,.2,.038),220);setTimeout(()=>tone(1046,.3,.032),440)},
+  page:()=>nz(.18,2100,.055,'bandpass',1.5),
+  sizzle:()=>{nz(2.2,4200,.05,'bandpass',.7);nz(2.2,2000,.035,'highpass',.5)},
+  reel:()=>{for(let i=0;i<6;i++)setTimeout(()=>nz(.05,1600,.05,'bandpass',3),i*70)}
+};
+
+function mixAudio(){
+  if(!AC)return;const t=AC.currentTime,c=inCab()?1:0,s=(g,v)=>g.gain.setTargetAtTime(v,t,.35),gu=A.gust||1;
+  s(A.wind,clamp(boat.aws/22,0,1.2)*.085*gu*(c?.3:1));
+  s(A.wash,(.05+clamp(swellFactor,0,2)*.035+boat.speed*.006)*(c?.55:1));
+  s(A.hiss,clamp(boat.speed/7,0,1)*.014*(c?.3:1)+(WX[wx_].w?.01:0));
+  s(A.wake,clamp(boat.speed/6,0,1.2)*.075*(c?.5:1));
+  s(A.rain,WX[wx_].w==1?.07*(c?1.1:.8):0);
+  s(A.hum,clamp(boat.aws/20,0,1)*.05*(c?1.4:.6));
+  A.lp.frequency.setTargetAtTime(P.rest?520:(c?1900:14000),t,.4);
+  A.wet.gain.setTargetAtTime(c?.28:.06,t,.5);
+  A.m.gain.setTargetAtTime(muted?0:(P.rest?.45:.85),t,.12);
+  if(RAD.g){let v,f;const d=RAD.carried?0:P.p.distanceTo(radioPos);
+    if(RAD.carried){v=.55;f=P.p.y>1.55?3200:4200}else if(inCab()){v=clamp(1.15-d*.18,.3,1);f=4500}else{v=.16*clamp(1-d/9,0,1);f=900}
+    if(P.rest)f=Math.min(f,3000);
+    RAD.g.gain.setTargetAtTime(muted||!RAD.on?0:v*RAD.vol*.9,t,.25);RAD.lp.frequency.setTargetAtTime(f,t,.3)}
+}
+
+/* ---------- Multi-Tab Captain's Journal (Logs, Sailor Acquaintances & Birdwatching) ---------- */
+const J_LOG=new Map(),J_SAILORS=new Map(),J_BIRDS=new Map();
+let activeTab='log';
+
+function addLog(id,t,la,en){if(J_LOG.has(id))return;J_LOG.set(id,{t,la,en});toast('Journal Entry · '+t)}
+function recordSailor(id,name,vessel,channel,notes){
+  const prev=J_SAILORS.get(id);
+  const merged=prev?Array.from(new Set([...prev.notes,...notes])):notes;
+  J_SAILORS.set(id,{name,vessel,channel,notes:merged});
+  toast(`Sailor Acquaintance Updated · ${name}`);
+}
+function recordBird(sp){
+  if(J_BIRDS.has(sp.id))return;
+  J_BIRDS.set(sp.id,sp);
+  toast(`Bird Sighting Logged · ${sp.name}`);
+}
+
+function toast(s){const h=$('#hint');h.textContent=tr(s);h.style.display='block';h.dataset.t=1;clearTimeout(toast.h);toast.h=setTimeout(()=>{h.dataset.t=0},2900)}
+
+function renderJ(){
+  const el=$('#jl');
+  if(activeTab=='log'){
+    el.innerHTML=J_LOG.size?[...J_LOG.values()].map(e=>`<h4>${tr(e.t)}</h4><p><i>${tr(e.la)}</i></p><p>${tr(e.en)}</p>`).join(''):'<p>No log entries yet. Brew tea in the galley, read books, or rest in your bunk.</p>';
+  }else if(activeTab=='sailors'){
+    el.innerHTML=J_SAILORS.size?[...J_SAILORS.values()].map(s=>`<h4>${s.name} — ${s.vessel} (${s.channel})</h4><ul>${s.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`).join(''):'<p>You haven’t spoken with anyone on the VHF radio yet. Step inside the cabin and use the VHF Marine Transceiver on the chart desk.</p>';
+  }else{
+    el.innerHTML=`<p style="opacity:.85">Species spotted through your 7×50 binoculars: <b>${J_BIRDS.size} / ${BIRD_SPECIES.length}</b></p>`+
+      (J_BIRDS.size?[...J_BIRDS.values()].map(b=>`<h4>${b.name}</h4><p><i>${b.latin}</i></p><p>${b.desc}</p>`).join(''):'<p>Raise your binoculars [B / 🔭] on deck and aim the reticle at passing seabirds to identify and log them here.</p>');
+  }
+}
+document.querySelectorAll('#jn .tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#jn .tabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');activeTab=b.dataset.tab;renderJ();
+});
+
+/* ---------- Multi-Branching VHF Radio Conversations & Cabin Activities ---------- */
+function vn(d){vnOpen=true;vnCh=d.ch;const el=$('#vn');
+el.innerHTML=`<h3>${tr(d.t)}</h3><div class="la">${tr(d.la)}</div><div class="en">${tr(d.en)}${d.raw||''}</div><div class="ch"></div>`;
+d.ch.forEach((c,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${tr(c[0])}`;b.onclick=()=>pickCh(i);el.querySelector('.ch').appendChild(b)});
+el.style.display='block';if(d.id)addLog(d.id,d.t,d.la,d.en)}
+function pickCh(i){const c=vnCh[i];closeVN();if(c&&c[1])c[1]()}
+function closeVN(){vnOpen=false;$('#vn').style.display='none'}
+const CL=['End transmission / Step back'];
+
+const DAT={
+  vhf:{t:'Marine VHF Transceiver — Open Frequencies',la:'Soft ocean static hums from the speaker at the navigation desk.',en:'Select a marine VHF channel to hail nearby vessels or listen to coastal weather.',ch:[
+    ['Ch. 16 — Hail Captain Marco (Cargo Ship MV Stella Maris)',()=>{S.radio();vn({t:'VHF Ch. 16 · Captain Marco (MV Stella Maris)',la:'“Alcyone, this is MV Stella Maris. Loud and clear! We’re steady at 14 knots bound for Genoa with a hold full of citrus and olive oil.”',en:'Marco’s warm baritone echoes across the water from the high bridge of the merchant ship.',ch:[
+      ['Ask about his life at sea & family',()=>{S.radio();recordSailor('marco','Captain Marco Bellini','MV Stella Maris (Merchant)','VHF Ch. 16',['28 years at sea hauling Mediterranean cargo to Genoa','Carries dried figs from his daughter in Livorno on every voyage']);vn({t:'Captain Marco Bellini — Story from the Bridge',la:'“Twenty-eight years on these waters, friend. My daughter in Livorno always tucks a jar of dried figs into my sea bag before I sail.”',en:'He laughs warmly over the handset as his ship’s wake glitters on the horizon.',ch:[['Ask for advice on night watches',()=>{S.radio();recordSailor('marco','Captain Marco Bellini','MV Stella Maris (Merchant)','VHF Ch. 16',['Advises brewing strong espresso at midnight and watching the masthead light against the stars']);toast('Marco: “Keep a thermos of espresso by the binnacle and trust your compass.”')}],CL]}) }],
+      ['Ask about traffic & sea conditions ahead',()=>{S.radio();recordSailor('marco','Captain Marco Bellini','MV Stella Maris (Merchant)','VHF Ch. 16',['Reports clear shipping lanes and a gentle easterly swell']);toast('Marco: “Radar is clear for twenty miles, Alcyone. Enjoy the quiet!”')}],
+      CL
+    ]})}],
+    ['Ch. 68 — Talk with Old Fisherman Tomaso (F/B San Pietro)',()=>{S.radio();vn({t:'VHF Ch. 68 · Tomaso (Trawler San Pietro)',la:'“Buongiorno, little sloop! We’ve just hauled our morning nets—mackerel and red mullet shining like silver.”',en:'You hear the rhythmic chug of his wooden trawler engine and gulls calling behind his voice.',ch:[
+      ['Ask him about the seabirds & fishing grounds',()=>{S.radio();recordSailor('tomaso','Old Tomaso','F/B San Pietro (Wooden Trawler)','VHF Ch. 68',['Fishes the offshore banks at dawn; watches Scopoli’s Shearwaters to find mackerel schools']);vn({t:'Old Tomaso — Reading the Birds',la:'“Watch the Scopoli’s Shearwaters, sailor. Where they bank low over the swells, bluefish are pushing anchovies to the surface.”',en:'Tomaso shares forty years of traditional seamanship over Channel 68.',ch:[['Ask for his galley stew recipe',()=>{S.radio();recordSailor('tomaso','Old Tomaso','F/B San Pietro (Wooden Trawler)','VHF Ch. 68',['Shared his secret fisherman’s stew recipe: garlic, saffron, white wine, and fresh fennel']);toast('Tomaso: “Simmer garlic, fennel, and a splash of white wine—best eaten warm in the cabin!”')}],CL]}) }],
+      CL
+    ]})}],
+    ['Ch. 72 — Chat with Solo Sailor Elena (S/V Vento Libero)',()=>{S.radio();vn({t:'VHF Ch. 72 · Elena (Ketch Vento Libero)',la:'“Hello Alcyone! Always a joy to see another wooden hull out here. I’m brewing mint tea in my cabin while my windvane steers.”',en:'Elena has been single-handing her ketch across the sea for two weeks.',ch:[
+      ['Ask what inspired her solo voyage',()=>{S.radio();recordSailor('elena','Elena Rostova','S/V Vento Libero (Cruising Ketch)','VHF Ch. 72',['Former cellist sailing solo for 14 days with a crate of books and a copper kettle','Loves listening to waves against cedar planking at night']);vn({t:'Elena Rostova — Kindred Spirit on the Water',la:'“I used to play cello in crowded halls. Out here, the wind in the rigging is the only music I need—and my mahogany cabin feels like a floating cottage.”',en:'You share a quiet moment of camaraderie between two solitary boats.',ch:[['Trade book recommendations with Elena',()=>{S.radio();recordSailor('elena','Elena Rostova','S/V Vento Libero (Cruising Ketch)','VHF Ch. 72',['Recommended reading Joshua Slocum and keeping a nightly logbook']);toast('Elena: “Write down the color of every sunset in your logbook—no two are ever alike.”')}],CL]}) }],
+      CL
+    ]})}],
+    ['WX — Coastal Marine Weather Bulletin',()=>{S.radio();toast(`WX Bulletin: Wind ${Math.round(cur.wind)} knots, swell comfort ${Math.round(cur.sea*100)}%, visibility good.`)}],
+    CL
+  ]},
+  books:{id:'bk',t:'Mahogany Bookshelf — Maritime Library',la:'Salt-worn leather spines line the starboard shelf beside the brass porthole.',en:'Choose a volume to read quietly at the saloon table.',ch:[
+    ['Read Joshua Slocum — Sailing Alone Around the World',()=>{S.page();addLog('bk_slocum','Reading: Sailing Alone Around the World','“The sea has never been friendly to man. At most it has been the accomplice of human restlessness.”','Read a chapter in the cabin while gentle swells rocked the hull.')}],
+    ['Read Practical Seamanship — Trimming & Balance',()=>{S.page();addLog('bk_trim','Reading: Practical Seamanship','“When main and jib are balanced, the helm feels light as a feather and the boat steers herself.”','Studied how easing sheets on a reach increases speed and reduces heel.')}],
+    ['Write a Personal Entry in Your Logbook',()=>{S.page();addLog('bk_note','Captain’s Reflection','“A warm wooden cabin, a kettle on the gimbaled stove, and an endless blue horizon.”','Recorded your reflections on the peaceful solitude of the open sea.')}],
+    CL
+  ]},
+  stove:{id:'gal',t:'Gimbaled Galley Stove & Copper Kettle',la:'Suspended on brass gimbals so pots stay level with every gentle wave.',en:'Prepare hot drinks or a warm meal inside your wooden cabin.',ch:[
+    ['Light Spirit Burner',()=>{boat.stoveLit=true;burnerFlame.visible=true;S.stove();toast('Blue spirit flame lit beneath the copper kettle.')}],
+    ['Brew Hot Mint & Chamomile Tea',()=>{if(!boat.stoveLit)return toast('Light the burner first.');S.boil();addLog('tea','Galley: Hot Mint & Chamomile Tea','Steaming herbal tea in a heavy ceramic mug.','Warmed your hands around a steaming mug of tea inside the cabin.')}],
+    ['Brew Rich Sailor’s Espresso',()=>{if(!boat.stoveLit)return toast('Light the burner first.');S.boil();addLog('esp','Galley: Moka Espresso','Dark, aromatic espresso brewed over the blue flame.','The scent of fresh coffee fills the cedar-lined cabin.')}],
+    ['Cook Fisherman’s Saffron Stew & Warm Bread',()=>{if(!boat.stoveLit)return toast('Light the burner first.');S.boil();addLog('stew','Galley: Saffron Fish Stew','Simmered with garlic, fennel, and crusty sourdough bread.','Enjoyed a hearty hot supper at the cabin table.')}],
+    ['Extinguish Burner',()=>{boat.stoveLit=false;burnerFlame.visible=false;toast('Spirit burner turned off.')}]
+  ]},
+  wine:{id:'pro',t:'Galley Provisions — Sourdough & Cellar Red',la:'Wedged safely in the mahogany fiddle rack beside the stove.',en:'Take a quiet moment for bread and wine.',ch:[
+    ['Pour a Glass of Wine & Break Bread',()=>{S.pour();addLog('sup','Provisions: Bread & Wine','A quiet toast to gentle winds and deep water.','Enjoyed fresh bread and red wine in the warm lantern light.')}],
+    CL
+  ]},
+  berth:{id:'slp',t:'Wooden Quarter Berth — Cozy Cabin Bed',la:'Thick wool blankets and a feather pillow tucked against warm cedar planking.',en:'Lie down to rest or sleep until your next watch.',ch:[
+    ['Sleep until Golden Dawn (Mane)',()=>{tod='mane';rest(true);toast('Sleeping peacefully until dawn…')}],
+    ['Sleep until High Noon (Meridies)',()=>{tod='meridies';rest(true);toast('Sleeping until midday sun…')}],
+    ['Sleep until Sunset (Vesper)',()=>{tod='vesper';rest(true);toast('Sleeping until golden sunset…')}],
+    ['Sleep until Starlit Night (Nox)',()=>{tod='nox';rest(true);toast('Sleeping until night watch…')}],
+    ['Lie Down & Rest (Listen to the Water)',()=>{rest(true)}],
+    CL
+  ]}
+};
+
+function rest(on){
+  P.rest=on;if(on)FL.bed=1;
+  if(on){P.pre=P.p.clone();P.p.set(-.58,.62,-.95);P.pit=.8;P.yaw=0;toast('Resting in your cabin bed — move any direction to rise')}
+  else if(P.pre){P.p.copy(P.pre);P.pre=null}
+}
+
+/* ---------- Fishing, Cooking & Radio ---------- */
+const FISHES=[{id:'maq',f:'Maquereau',n:'Mackerel',w:5,d:'Silver, blue-striped and quick on the lure.'},{id:'bar',f:'Bar (loup de mer)',n:'Sea bass',w:2,d:'Wary and prized; it fights hard.'},{id:'lieu',f:'Lieu jaune',n:'Pollack',w:3,d:'Golden-flanked, a Breton favourite.'},{id:'sar',f:'Sardine',n:'Sardine',w:3,d:'A small silver flash on the hook.'},{id:'dor',f:'Daurade royale',n:'Gilt-head bream',w:1.5,d:'Gold crescent between the eyes.'},{id:'ger',f:'Germon (thon blanc)',n:'Albacore tuna',w:1,min:3.5,d:'Fast water only: a tuna on the line!'}];
+const RECIPES={maq:[['Maquereau grillé au citron','Grilled mackerel with lemon','Charred skin, lemon, sea salt and fresh bread.'],['Maquereau au vin blanc','Mackerel in white wine','Poached with shallots, thyme and Muscadet.']],
+bar:[['Bar en croûte de sel','Sea bass in a salt crust','Cracked open at the table, moist and fragrant.'],['Bar au beurre blanc','Sea bass with beurre blanc','The classic Loire-and-Brittany butter sauce.']],
+lieu:[['Lieu jaune à la bretonne','Pollack, Breton style','Butter, cider and tender leeks.'],['Lieu poêlé, beurre noisette','Pan-fried pollack','Browned butter and parsley.']],
+sar:[['Sardines grillées','Grilled sardines','Hot from the pan, with coarse salt.'],['Sardines à l’escabèche','Sardine escabeche','Marinated in vinegar, onion and bay.']],
+dor:[['Daurade au fenouil','Sea bream with fennel','Baked with fennel and olive oil.']],ger:[['Germon aux pommes de terre','Albacore with potatoes','A sailor’s ragoût simmered with onions.']]};
+const HOLD={},FISH={out:false,bite:false,t:0,esc:0};
+function haul(){
+  const ok=FISHES.filter(f=>!f.min||boat.speed>=f.min).map(f=>({f,w:f.w*(f.id=='maq'&&tod=='mane'?2:1)*(f.id=='bar'&&tod=='nox'?2:1)}));
+  let r=Math.random()*ok.reduce((a,b)=>a+b.w,0),pick=ok[0].f;for(const o of ok){r-=o.w;if(r<=0){pick=o.f;break}}
+  HOLD[pick.id]=(HOLD[pick.id]||0)+1;FISH.out=false;FISH.bite=false;FL.fish=1;S.reel();addLog('fish_'+pick.id,'Catch: '+pick.f,'« '+pick.f+' »',pick.n+'. '+pick.d);
+  vn({t:'🐟 You caught a '+pick.f+'!',la:pick.n,en:pick.d+' It goes into the fish box. Cook it at the galley stove.',ch:[['Put the line out again',()=>{FISH.out=true;FISH.t=rnd(14,40);S.rope()}],['Done',()=>{}]]});
+}
+function fishMenu(){
+  const ch=[];
+  if(!FISH.out)ch.push(['Put out the line (ligne de traîne)',()=>{FISH.out=true;FISH.bite=false;FISH.t=rnd(14,40);S.rope();toast('Line out. Sail at 1.5+ knots and wait for FISH ON.')}]);
+  else if(FISH.bite)ch.push(['Haul in the line — a fish is on!',haul]);
+  else ch.push(['Haul in the line (nothing yet)',()=>{FISH.out=false;S.rope()}]);
+  ch.push(['Look in the fish box (la cale)',()=>{const l=FISHES.filter(f=>HOLD[f.id]).map(f=>HOLD[f.id]+' × '+f.f+' ('+f.n+')');
+    vn({t:'Fish Box',la:'La cale à poisson',en:l.length?l.join(' · '):'Empty. Put out the line and keep sailing.',ch:[['Back',fishMenu],CL]})}],CL);
+  vn({t:'Fishing Rod — Stern',la:'La canne à pêche',en:FISH.out?(FISH.bite?'The rod is bending — a fish is on!':'The line trails behind the boat. Keep sailing at 2–5 knots; fish bite most at dawn and dusk. A "FISH ON" alert will appear.'):'How it works: 1) put the line out here, 2) keep sailing, 3) when FISH ON appears come back here and haul in, 4) cook your catch at the galley.',ch});
+}
+function cookMenu(){
+  const ch=[];for(const f of FISHES)if(HOLD[f.id])for(const r of RECIPES[f.id])ch.push([LANG=='fr'?r[0]:r[0]+' — '+r[1],()=>cook(f,r)]);
+  if(!ch.length)ch.push(['Nothing in the fish box — try the trolling line at the stern',()=>{}]);
+  ch.push(['Back to the stove',openGalley],CL);
+  vn({t:'Galley — Cook Your Catch',la:'Cuisine de bord',en:'The burner lights automatically. Choose a recipe.',ch});
+}
+function cook(f,r){if(!boat.stoveLit){boat.stoveLit=true;burnerFlame.visible=true;S.stove()}
+  HOLD[f.id]--;S.sizzle();addLog('meal_'+r[0],'Galley: '+r[0],'« '+r[0]+' »',r[1]+'. '+r[2]);toast('Bon appétit! '+r[0])}
+function openGalley(){vn({...DAT.stove,ch:[DAT.stove.ch[0],['Cook your catch (cuisiner la pêche)',cookMenu],...DAT.stove.ch.slice(1),CL]})}
+
+const TRACKS=[ 'les vieux de la vieille.mp3', 'Les Prisons de Nantes.mp3', 'Tri Yann Ya quatre marins.mp3' ];
+const RAD={on:false,i:0,vol:.7,carried:false},radioPos=new THREE.Vector3(.55,.7,.45);
+const radioMesh=new THREE.Group();radioMesh.position.set(.55,.66,.45);radioMesh.rotation.y=Math.PI/2;CAB.add(radioMesh);
+bBox(.26,.16,.1,0,0,0,MAHOG,1,radioMesh);bBox(.12,.1,.02,-.05,-.005,-.055,DARK,0,radioMesh);bBox(.07,.04,.02,.07,.03,-.055,SM(0xe8d9a8,.5),0,radioMesh);bCyl(.015,.02,.09,-.02,-.055,BRZ,8,undefined,radioMesh).rotation.x=Math.PI/2;
+const trackName=f=>f.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+function radioInit(){if(RAD.el||!AC)return;const el=new Audio();el.preload='auto';el.onended=()=>radioStep(1);
+  const src=AC.createMediaElementSource(el),hp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();
+  hp.type='highpass';hp.frequency.value=160;lp.type='lowpass';lp.frequency.value=4500;g.gain.value=0;src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(AC.destination);Object.assign(RAD,{el,lp,g})}
+function radioPlay(){if(!TRACKS.length){toast('No music yet — add your mp3 file names to TRACKS in index.html');return}
+  audioInit();radioInit();if(!RAD.el)return;if(AC.state=='suspended')AC.resume();RAD.el.src=encodeURI(TRACKS[RAD.i]);RAD.el.play().catch(()=>toast('Could not play '+TRACKS[RAD.i]));RAD.on=true}
+function radioStep(d){if(!TRACKS.length)return;RAD.i=(RAD.i+d+TRACKS.length)%TRACKS.length;if(RAD.on)radioPlay()}
+function radioToggle(){if(!RAD.carried&&P.p.y>1.55)return toast('The radio is on the nav desk in the cabin');if(RAD.on){RAD.el.pause();RAD.on=false;toast('Radio off')}else{radioPlay();if(RAD.on)toast('Radio on')}}
+function radioMenu(){radioMesh.visible=!RAD.carried;
+  const ch=[[RAD.on?'Pause':'Play',()=>{if(RAD.on){RAD.el.pause();RAD.on=false}else radioPlay();radioMenu()}],['Next track',()=>{radioStep(1);radioMenu()}],['Previous track',()=>{radioStep(-1);radioMenu()}],['Volume +',()=>{RAD.vol=clamp(RAD.vol+.15,.1,1);radioMenu()}],['Volume −',()=>{RAD.vol=clamp(RAD.vol-.15,.1,1);radioMenu()}],[RAD.carried?'Put the radio back on the desk':'Carry the radio with you',()=>{RAD.carried=!RAD.carried;radioMenu()}],CL];
+  vn({t:'Wooden Transistor Radio',la:'La radio de bord',en:TRACKS.length?(RAD.on?'Playing: ':'Stopped · track: ')+trackName(TRACKS[RAD.i]):'No tracks configured yet.',ch})}
+{const mb=document.createElement('button');mb.className='btn';mb.textContent='♪';mb.setAttribute('aria-label','Radio');mb.onclick=()=>{if(RAD.carried||P.p.y<1.55)radioMenu();else toast('The radio is on the nav desk in the cabin')};$('#top').firstElementChild.appendChild(mb)}
+
+/* ---------- Deck work, knots, books, lights, rod ---------- */
+const SAIL={m:1,mt:1,j:1,jt:1},ANCH={down:false,pos:new THREE.Vector3()},PS={},LT={main:true,bunk:false};
+const rodG=new THREE.Group();rodG.position.set(.7,1.25,4.9);BOAT.add(rodG);
+{const r=new THREE.Mesh(new THREE.CylinderGeometry(.008,.018,1.7,6).translate(0,.85,0),SM(0x1a1a1a,.4));r.rotation.x=.88;rodG.add(r);bCyl(.03,.06,0,0,0,BRZ,8,undefined,rodG)}
+const rodTip=new THREE.Object3D();rodTip.position.set(0,1.09,1.31);rodG.add(rodTip);
+const lure=new THREE.Group();lure.add(new THREE.Mesh(new THREE.ConeGeometry(.06,.3,8),SM(0xe85a1a,.4)).rotateX(Math.PI/2),new THREE.Mesh(new THREE.ConeGeometry(.04,.25,6),SM(0xf4ecda,.8)).rotateX(-Math.PI/2).translateY(.2));scene.add(lure);
+const lineG=new THREE.BufferGeometry();lineG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(30),3));
+const lineM=new THREE.Line(lineG,new THREE.LineBasicMaterial({color:0xf2efe0}));lineM.frustumCulled=false;scene.add(lineM);
+const splash=new THREE.Mesh(new THREE.RingGeometry(.2,.35,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));splash.rotation.x=-Math.PI/2;scene.add(splash);
+lure.visible=lineM.visible=splash.visible=false;
+const tipW=new THREE.Vector3(),lureP=new THREE.Vector3();
+function deckUpdate(dt,t){
+  const k=Math.min(1,dt*1.3);SAIL.m+=(SAIL.mt-SAIL.m)*k;SAIL.j+=(SAIL.jt-SAIL.j)*k;
+  if(mainMesh){mainMesh.scale.y=Math.max(.03,SAIL.m);mainMesh.visible=SAIL.m>.04}
+  if(jibMesh){jibMesh.scale.y=Math.max(.03,SAIL.j);jibMesh.visible=SAIL.j>.04}
+  boat.dist=(boat.dist||0)+boat.speed*dt/3600;anchorMesh.position.y=ANCH.down?-.6:1.0;
+  lureP.set(0,0,0);lure.visible=lineM.visible=FISH.out;const al=$('#fishAlert');
+  if(FISH.out){
+    rodTip.getWorldPosition(tipW);const bk=FISH.bite?16:26,sy=Math.sin(boat.yaw),cy_=Math.cos(boat.yaw);
+    lureP.set(boat.pos.x+sy*bk+cy_*.7,0,boat.pos.z+cy_*bk-sy*.7);lureP.y=waveHeight(lureP.x,lureP.z)+.05+(FISH.bite?Math.sin(t*14)*.12:0);
+    lure.position.copy(lureP);lure.rotation.y=boat.yaw;
+    const p=lineG.attributes.position.array;for(let i=0;i<10;i++){const f=i/9;p[i*3]=tipW.x+(lureP.x-tipW.x)*f;p[i*3+1]=tipW.y+(lureP.y-tipW.y)*f-Math.sin(f*Math.PI)*(FISH.bite?.15:1.3);p[i*3+2]=tipW.z+(lureP.z-tipW.z)*f}
+    lineG.attributes.position.needsUpdate=true;
+    rodG.rotation.x=FISH.bite?.12+Math.sin(t*18)*.05:0;splash.visible=FISH.bite;
+    if(FISH.bite){const ph=(t*3)%1;splash.position.set(lureP.x,lureP.y+.05,lureP.z);splash.scale.setScalar(1+ph*2.5);splash.material.opacity=.8*(1-ph)}
+  }else{splash.visible=false;rodG.rotation.x=0}
+  if(FISH.bite&&!paused){al.style.display='block';al.innerHTML=tr('🎣 <b>FISH ON!</b> Go to the stern (behind the wheel), look at the rod and press <b>E</b>')}else al.style.display='none';
+}
+/* procedures: step-by-step manoeuvres, steps shown in random order so you must think */
+function runProc(p){
+  if(p.vis)return runKnot(p,0);
+  const k=PS[p.id]||0,n=p.steps.length,nxt=p.steps[k],rest=p.steps.map((x,i)=>i).filter(i=>i>=k).sort(()=>Math.random()-.5);
+  const mk=i=>[LANG=='fr'?p.steps[i][1]:p.steps[i][0]+' — '+p.steps[i][1],()=>{
+    if(i!=k){toast('Not yet. Next step: '+(LANG=='fr'?nxt[1]:nxt[0]));return runProc(p)}
+    S.rope();if(p.steps[i][2])p.steps[i][2]();PS[p.id]=k+1;
+    if(k+1>=n){PS[p.id]=0;if(p.done)p.done();vn({t:p.t,la:p.la,en:'Well done — '+(p.msg||'manoeuvre complete')+'.',ch:[['OK',()=>{}]]})}else runProc(p)}];
+  const ch=[...p.steps.slice(0,k).map(x=>['✓ '+(LANG=='fr'?x[1]:x[0]),()=>runProc(p)]),...rest.map(mk),CL];
+  vn({t:p.t,la:p.la,en:'Step '+(k+1)+' of '+n+': choose the right next action.',ch});
+}
+const stp=(a,b,f)=>[a,b,f];
+const PROCS={
+ mainUp:{id:'mainUp',t:'Hoist the Mainsail',la:'Hisser la grand-voile',msg:'the mainsail is up',done:()=>{FL.rigM=1},steps:[stp('Take off the sail ties','Enlever les garcettes'),stp('Ease the mainsheet so the boom swings free','Choquer l’écoute'),stp('Haul the halyard hand over hand, halfway','Hisser la drisse',()=>SAIL.mt=.5),stp('Haul the halyard to the top','Hisser à bloc',()=>SAIL.mt=1),stp('Cleat the halyard','Tourner la drisse au taquet'),stp('Trim the sheet to the wind','Border l’écoute')]},
+ mainDown:{id:'mainDown',t:'Lower the Mainsail',la:'Affaler la grand-voile',msg:'the mainsail is stowed',steps:[stp('Point the bow into the wind to unload the sail','Mettre le nez dans le vent'),stp('Ease the halyard, the sail drops','Affaler',()=>SAIL.mt=.3),stp('Flake the sail on the boom','Plier la grand-voile',()=>SAIL.mt=0),stp('Tie the sail ties','Mettre les garcettes')]},
+ jibUp:{id:'jibUp',t:'Hoist the Jib',la:'Hisser le foc',msg:'the jib is up',done:()=>{FL.rigJ=1},steps:[stp('Check both sheets run free, with a figure-eight knot in each end','Vérifier les écoutes, nœud de huit'),stp('Take off the sail ties','Enlever les garcettes'),stp('Hoist the halyard halfway','Hisser la drisse',()=>SAIL.jt=.5),stp('Hoist to the top','Hisser à bloc',()=>SAIL.jt=1),stp('Cleat the halyard','Tourner la drisse'),stp('Trim the leeward sheet','Border l’écoute sous le vent')]},
+ jibDown:{id:'jibDown',t:'Lower the Jib',la:'Affaler le foc',msg:'the jib is stowed',steps:[stp('Ease the halyard','Affaler',()=>SAIL.jt=.3),stp('Gather the sail on the foredeck','Rassembler le foc',()=>SAIL.jt=0),stp('Tie the sail ties','Mettre les garcettes')]},
+ anchorDown:{id:'anchorDown',t:'Drop the Anchor',la:'Mouiller l’ancre',msg:'the anchor holds, the boat swings to the wind',done:()=>{ANCH.down=true;ANCH.pos.copy(boat.pos)},steps:[stp('Clear the chain, nothing underfoot','Dégager la chaîne'),stp('Head into the wind and stop the boat','Mettre face au vent'),stp('Lower the anchor until it touches the bottom','Mouiller l’ancre'),stp('Pay out about five times the depth in chain','Filer la touée'),stp('Snub the chain on the cleat','Tourner la chaîne')]},
+ anchorUp:{id:'anchorUp',t:'Weigh the Anchor',la:'Lever l’ancre',msg:'the anchor is up, you are free to sail',done:()=>{ANCH.down=false},steps:[stp('Take the snub off the cleat','Larguer la chaîne'),stp('Haul in the chain as the boat moves up over the anchor','Virer'),stp('Break out the anchor and stow it on the bow','Déraper et saisir l’ancre')]},
+ k1:{id:'k1',t:'Bowline',la:'Nœud de chaise',msg:'it never slips and always unties',done:()=>addLog('knot1','Knot learned: Bowline','« Nœud de chaise »','The rabbit comes out of its hole, round the tree, and back in.'),steps:[stp('Make a small loop, the rabbit hole','Faire une boucle'),stp('Pass the end up through the loop, the rabbit comes out','Passer le bout dans la boucle'),stp('Take the end behind the standing part, round the tree','Contourner le courant'),stp('Pass it back down the loop, the rabbit goes in','Replonger dans la boucle'),stp('Tighten','Serrer')]},
+ k2:{id:'k2',t:'Clove Hitch',la:'Nœud de cabestan',msg:'ideal for fenders and posts',done:()=>addLog('knot2','Knot learned: Clove hitch','« Nœud de cabestan »','Two turns round a post, the end tucked under.'),steps:[stp('Pass the rope round the post','Un tour autour du taquet'),stp('Cross over the standing part, go round again','Croiser, refaire un tour'),stp('Tuck the end under the last turn','Glisser le bout dessous'),stp('Pull both ends to tighten','Serrer')]},
+ k3:{id:'k3',t:'Figure-Eight Stopper',la:'Nœud de huit',msg:'your sheets will never run out of the block',done:()=>addLog('knot3','Knot learned: Figure-eight','« Nœud de huit »','A stopper knot at the end of every sheet.'),steps:[stp('Make a loop in the end of the rope','Faire une boucle'),stp('Pass the end behind the standing part','Passer derrière le courant'),stp('Bring it through the loop to form an eight','Repasser dans la boucle'),stp('Tighten against the end','Serrer')]}};
+const knotMenu=()=>vn({t:'Knots',la:'Les nœuds',en:'Pick a knot to practise.',ch:[['Nœud de chaise — Bowline',()=>runProc(PROCS.k1)],['Nœud de cabestan — Clove hitch',()=>runProc(PROCS.k2)],['Nœud de huit — Figure-eight stopper',()=>runProc(PROCS.k3)],CL]});
+const mastMenu=()=>runProc(SAIL.mt>.5?PROCS.mainDown:PROCS.mainUp),jibMenu=()=>runProc(SAIL.jt>.5?PROCS.jibDown:PROCS.jibUp);
+const BOOKS=[
+{t:'Le Petit Manuel du Marin',la:'Practical seamanship',p:['Au près (close-hauled), sails are hauled in hard. At the travers (beam reach) they are eased halfway; au largue and vent arrière, let them out. When in doubt, choquer: ease.','The écoute is the sheet, the drisse the halyard, the bôme the boom. Border means to pull in, choquer to let out, hisser to hoist, affaler to lower.','Three knots keep a sailor alive: the nœud de chaise never slips, the cabestan holds a post, the nœud de huit stops a rope running out. Practise them at the knot board.']},
+{t:'Légendes de Bretagne',la:'Breton tales',p:['Ys: a city once lay below sea level off Douarnenez, guarded by a dike whose key hung at the king’s neck. One stormy night his daughter opened the gate and the ocean rushed in. On calm evenings, they say, the bells of Ys ring beneath the swell.','L’Ankou is Death’s own servant, a thin figure in a wide hat driving a creaking cart by night. If you hear its wheels, mind the next boat to leave the harbour. Fishermen touch wood and wish him no good evening.','The korrigans dance round the standing stones at night. Leave them a bowl of milk and your nets may stay whole; mock them, and you will find your knots undone by morning.']},
+{t:'Journal de bord, Camaret 1923',la:'A fisherman’s diary',p:['12 March. Wind westerly, force 4. We left Camaret before dawn and had sardines by noon. My father says the sea is a field that must never be trusted, only respected.','14 March. Fog all morning. We rang the bell every minute and heard another answer from the east. Nobody spoke until the sun burned through. Then we all laughed, a little too loudly.','15 March. Home by dusk. Mother had soup on the stove and a candle in the window. I slept better than any king, with the whole sea rocking in my head.']}];
+function bookMenu(){vn({t:'Bookshelf',la:'La bibliothèque de bord',en:'Choose a book to read.',ch:[...BOOKS.map((b,i)=>[b.t+' — '+b.la,()=>readBook(i,0)]),['Write in your logbook',()=>{S.page();addLog('bk_note','Captain’s Reflection','« Une cabine chaude, une bouilloire, l’horizon »','A warm wooden cabin, a kettle on the stove and an endless blue horizon.')}],CL]})}
+function readBook(i,p){const b=BOOKS[i];S.page();addLog('bk'+i,'Reading: '+b.t,'« '+b.t+' »',b.la);
+  const ch=[];if(p<b.p.length-1)ch.push(['Turn the page →',()=>readBook(i,p+1)]);if(p>0)ch.push(['← Previous page',()=>readBook(i,p-1)]);ch.push(['Back to the shelf',bookMenu],CL);
+  vn({t:b.t,la:'Page '+(p+1)+' / '+b.p.length,en:LANG=='fr'&&b.fp?b.fp[p]:b.p[p],ch})}
+function setLights(){cabinLight.visible=lampFlame.visible=LT.main;bunkLight.visible=bunkBulb.visible=LT.bunk}
+function baroMenu(){const W={serenum:[1022,'rising slowly','Fair weather ahead.'],brevis:[1015,'falling slowly','Clouds are building; a fresher breeze is coming.'],pluvia:[1004,'falling','Rain and stronger wind are likely.'],nebula:[1017,'steady','Mist, but little wind.']}[wx_];
+  vn({t:'Barometer',la:'Le baromètre',en:W[0]+' hPa, '+W[1]+'. '+W[2]+' (Tap the glass, as sailors do.)',ch:[CL]})}
+function chartMenu(){const h=Math.round(((-boat.yaw*180/Math.PI)%360+360)%360),d=(boat.dist||0).toFixed(1);
+  vn({t:'Chart Table',la:'La table à cartes',en:'Distance run: '+d+' nm · Heading '+h+'° · Wind '+Math.round(boat.aws)+' kn · '+(ANCH.down?'At anchor':'Under way'),ch:[['Log this position in the journal',()=>addLog('pos'+Math.floor((boat.dist||0)*2),'Dead reckoning: '+d+' nm','« Point estimé »','Logged '+d+' nautical miles run, heading '+h+'°.')],CL]})}
+function accordion(){audioInit();if(!AC)return;const t0=AC.currentTime+.05;
+  [0,2,4,5,7,5,4,2,0,2,4,7,5,4,2,0,-1,0,2,4,2,0].forEach((n,i)=>{const t=t0+i*.2,f=293.66*Math.pow(2,n/12);
+    for(const m of[1,.5]){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=f*m*(m==1?1.004:1);l.type='lowpass';l.frequency.value=1800;
+      g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.022*m+.01,t+.03);g.gain.setTargetAtTime(.001,t+.14,.04);o.connect(l);l.connect(g);g.connect(A.m);o.start(t);o.stop(t+.22)}});
+  addLog('acc','An Evening Tune','« Un air à l’accordéon »','You played a slow tune on the old accordion while the lantern swayed.');toast('♪ You play the accordion…')}
+
+
+/* ---------- Knot diagrams ---------- */
+const RP=a=>a.map(([d,c])=>`<path d="${d}" fill="none" stroke="#10161c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+const AR=d=>`<path d="${d}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ah)"/>`;
+const TX=(x,y,t)=>`<text x="${x}" y="${y}" fill="#ffd27a" font-size="11" font-family="sans-serif">${t}</text>`;
+const KS=i=>`<svg viewBox="0 0 200 200" width="220" height="220" style="display:block;margin:6px auto;background:#1d2a35;border-radius:10px"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ffd27a"/></marker></defs>${i}</svg>`;
+const CR='#efe3c0',OR='#e0762a',POST='<rect x="88" y="28" width="24" height="152" rx="4" fill="#8a5a24" stroke="#10161c" stroke-width="2"/>';
+const SL="M130,195L130,105C130,45 52,45 52,105C52,150 100,158 130,140";
+const KNOT={
+k1:[
+ KS(RP([[SL,CR],["M130,140L174,116",OR]])+TX(8,20,'loop = rabbit hole')+TX(136,190,'standing part')),
+ KS(RP([[SL,CR],["M130,140C112,132 98,112 92,78L90,50",OR]])+AR("M91,70L90,42")+TX(8,20,'end up through the loop')),
+ KS(RP([["M92,62C108,50 138,56 156,76",OR],[SL,CR],["M156,76C166,96 150,124 112,124",OR]])+TX(8,20,'round the standing part')),
+ KS(RP([["M92,62C108,50 138,56 156,76",OR],[SL,CR],["M130,140C112,132 98,112 92,78L92,62",OR],["M156,76C166,96 150,124 108,126L100,150",OR]])+AR("M100,140L98,172")+TX(8,20,'back down the loop')),
+ KS(RP([["M92,62C108,50 138,56 156,76",OR],[SL,CR],["M130,140C112,132 98,112 92,78L92,62",OR],["M156,76C166,96 150,124 108,126L100,150",OR]])+AR("M130,192L130,172")+AR("M100,150L100,176")+TX(8,20,'pull to tighten'))],
+k2:[
+ KS(RP([["M88,110C62,100 66,84 112,78",CR]])+POST+RP([["M192,152C150,146 118,126 88,110",CR]])+TX(8,20,'one turn round the post')),
+ KS(RP([["M88,110C62,100 66,84 112,78",CR],["M86,138C62,142 70,156 112,150",CR]])+POST+RP([["M192,152C150,146 118,126 88,110",CR],["M112,78C104,98 96,118 86,138",CR]])+TX(8,20,'cross over, turn again')),
+ KS(RP([["M88,110C62,100 66,84 112,78",CR],["M86,138C62,142 70,156 112,150",CR]])+POST+RP([["M112,150C130,140 138,118 158,92",OR],["M192,152C150,146 118,126 88,110",CR],["M112,78C104,98 96,118 86,138",CR]])+TX(8,20,'tuck the end under')),
+ KS(RP([["M88,110C62,100 66,84 112,78",CR],["M86,138C62,142 70,156 112,150",CR]])+POST+RP([["M112,150C130,140 138,118 158,92",OR],["M192,152C150,146 118,126 88,110",CR],["M112,78C104,98 96,118 86,138",CR]])+AR("M160,150L190,162")+AR("M158,92L172,76")+TX(8,20,'pull both ends'))],
+k3:[
+ KS(RP([["M100,195L100,140C100,100 54,100 54,132C54,160 100,160 112,128",CR],["M112,128L136,100",OR]])+TX(8,20,'make a loop')),
+ KS(RP([["M112,128C128,140 132,170 100,178C84,182 78,176 74,168",OR],["M100,195L100,140C100,100 54,100 54,132C54,160 100,160 112,128",CR]])+TX(8,20,'end round the standing part')),
+ KS(RP([["M112,128C128,140 132,170 100,178C76,184 62,160 72,140L78,108",OR],["M100,195L100,140C100,100 54,100 54,132C54,160 100,160 112,128",CR]])+AR("M74,132L78,100")+TX(8,20,'up through the loop')),
+ KS(RP([["M112,128C128,140 132,170 100,178C76,184 62,160 72,140L78,108",OR],["M100,195L100,140C100,100 54,100 54,132C54,160 100,160 112,128",CR]])+AR("M100,192L100,172")+AR("M78,108L80,84")+TX(8,20,'pull tight'))]};
+
+PROCS.k1.vis=KNOT.k1;PROCS.k2.vis=KNOT.k2;PROCS.k3.vis=KNOT.k3;
+function runKnot(p,k){const n=p.steps.length,st=p.steps[k],txt=LANG=='fr'?st[1]:st[0]+' — '+st[1];
+  vn({t:p.t,la:p.la,en:'',raw:p.vis[k]+'<div style="text-align:center;margin:4px 0 10px"><b>'+tr('Step')+' '+(k+1)+'/'+n+'</b> · '+txt+'</div>',
+    ch:[k<n-1?['Next step →',()=>runKnot(p,k+1)]:['Done — I tied it',()=>{S.rope();if(p.done)p.done();toast('Bravo!')}],...(k>0?[['← Previous step',()=>runKnot(p,k-1)]]:[]),CL]})}
+/* ---------- French / English ---------- */
+let LANG='en';try{LANG=localStorage.getItem('alc_lang')||'en'}catch(e){}
+const FR={
+'Journal':'Journal','Sailing Guide':'Guide de navigation','☼ Weather & Sea':'☼ Météo & mer','Helm [H]':'Barre [H]','Auto-Trim [T]':'Réglage auto [T]','Main −':'Grand-voile −','Main +':'Grand-voile +','Jib −':'Foc −','Jib +':'Foc +','Enter Cabin':'Entrer en cabine','Exit Cabin':'Sortir de la cabine','Mute':'Muet','Close Journal (J)':'Fermer le journal (J)','Resume Voyage':'Reprendre la navigation','Lower Binoculars [B / Esc]':'Baisser les jumelles [B / Échap]','Learn to sail — start with sails down':'Apprendre à naviguer — voiles affalées','Set Sail · Intra':'Appareiller','Time of Day':'Heure','Weather & Clouds':'Météo & nuages',
+'Dawn':'Aube','Noon':'Midi','Sunset':'Crépuscule','Night':'Nuit','Clear Sky':'Ciel dégagé','Scattered Clouds':'Nuages épars','Gentle Rain':'Pluie fine','Morning Mist':'Brume matinale',
+'Ship’s Log & Reflections':'Journal de bord','Sailor Acquaintances (VHF)':'Marins rencontrés (VHF)','Birdwatching Field Guide':'Guide des oiseaux','1. Points of Sail & Wind':'1. Allures & vent','2. Trimming Sails':'2. Réglage des voiles','3. Tacking & Gybing':'3. Virer & empanner','4. Boat & Cabin Life':'4. Vie à bord','0. Controls':'0. Commandes',
+'Open Sea':'Haute mer','Wooden Cabin Interior':'Intérieur de la cabine','Foredeck & Bow':'Pont avant & étrave','Side Deck':'Passavant','Cockpit':'Cockpit','Head to Wind (Luffing)':'Face au vent (fasseyement)','Close-Hauled':'Au près','Beam Reach':'Travers','Broad Reach':'Largue','Running Downwind':'Vent arrière','Step':'Étape','Next':'Suivant',
+'At the wheel.':'À la barre.','Walking the deck.':'Sur le pont.','Resting — move to get up.':'Au repos — bougez pour vous lever.','In the cabin — look at an object, press <b>E</b>.':'En cabine — regardez un objet, appuyez sur <b>E</b>.','All lessons complete — enjoy the voyage!':'Leçons terminées — bonne navigation !',
+'WASD move/steer · drag mouse look · E interact · H helm · T auto-trim · B binoculars · J journal':'WASD : bouger/barrer · glisser : regarder · E : agir · H : barre · T : réglage auto · B : jumelles · J : journal','Left stick move/steer · Right stick look · E interact':'Stick gauche : bouger/barrer · stick droit : regarder · E : agir',
+'Hoist the mainsail: walk to the mast, look at it and press <b>E</b>, then follow the steps.':'Hissez la grand-voile : allez au mât, regardez-le, appuyez sur <b>E</b> et suivez les étapes.','Hoist the jib: walk to the bow area, look forward and press <b>E</b>.':'Hissez le foc : allez à l’avant, regardez devant vous et appuyez sur <b>E</b>.','Steer: hold <b>A / D</b> (or drag the left stick) and watch the compass.':'Barrez : maintenez <b>A / D</b> (ou le stick gauche) et surveillez le compas.','Trim the sails: press <b>T</b> for manual, then <b>Q/Z</b> main and <b>R/F</b> jib (or the Main/Jib buttons).':'Réglez les voiles : <b>T</b> pour le manuel, puis <b>Q/Z</b> grand-voile et <b>R/F</b> foc (ou les boutons).','Leave the wheel: press <b>W</b> or <b>H</b>. The windvane steers for you.':'Quittez la barre : <b>W</b> ou <b>H</b>. Le régulateur d’allure barre pour vous.','Go below: walk aft to the open doors and down the steps, or tap <b>Enter Cabin</b>.':'Descendez : allez vers l’arrière, franchissez les portes et les marches, ou touchez <b>Entrer en cabine</b>.','Galley (port, aft): look at the stove, press <b>E</b>, light the burner, brew tea.':'Cuisine (bâbord, arrière) : regardez le réchaud, <b>E</b>, allumez et préparez un thé.','Look at the bunk (port, forward), press <b>E</b> and choose how long to sleep.':'Regardez la couchette (bâbord, avant), <b>E</b>, et choisissez combien dormir.','Back on deck, press <b>B</b> (or 🔭) and find a seabird.':'Sur le pont, <b>B</b> (ou 🔭) pour trouver un oiseau de mer.','Fishing: walk to the stern, look at the rod on the right corner and press <b>E</b>. Keep sailing; when FISH ON shows, return and haul it in.':'Pêche : allez à l’arrière, regardez la canne à droite, <b>E</b>. Continuez à naviguer ; quand « ÇA MORD ! » s’affiche, revenez la remonter.',
+'Take / Release Helm [H]':'Prendre / lâcher la barre [H]','Open / Close Companionway Doors':'Ouvrir / fermer les portes du capot','VHF Marine Radio (Talk to Sailors)':'Radio VHF marine (parler aux marins)','Bookshelf & Logbook':'Bibliothèque & journal de bord','Galley Stove & Kettle (Tea, Coffee, Cooking)':'Réchaud & bouilloire (thé, café, cuisine)','Bread & Red Wine':'Pain & vin rouge','Bunk (Sleep & Rest)':'Couchette (dormir, se reposer)','Anchor Windlass (Drop / Weigh Anchor)':'Guindeau (mouiller / lever l’ancre)','Fishing Rod (stern, starboard corner)':'Canne à pêche (arrière, tribord)','Transistor Radio (Music)':'Radio à transistors (musique)','Mast: Mainsail Halyard (Hoist / Lower)':'Mât : drisse de grand-voile (hisser / affaler)','Foredeck: Jib Halyard (Hoist / Lower)':'Pont avant : drisse de foc (hisser / affaler)','Mooring Cleat — Knot Practice':'Taquet d’amarrage — exercice de nœuds','Knot Board — Learn Knots':'Tableau de nœuds — apprendre','Barometer':'Baromètre','Chart Table (Position & Distance)':'Table à cartes (position & distance)','Accordion (Play a Tune)':'Accordéon (jouer un air)','Oil Lantern (Light On / Off)':'Lanterne (allumer / éteindre)','Bunk Reading Lamp (On / Off)':'Lampe de chevet (on / off)','Foredeck Anchor Windlass (Inspect Bow)':'Guindeau',
+'End transmission / Step back':'Fin / Revenir en arrière','OK':'OK','Done':'Terminé','Back':'Retour',
+'Put out the line (ligne de traîne)':'Mettre la ligne à l’eau (ligne de traîne)','Haul in the line — a fish is on!':'Remonter la ligne — ça mord !','Haul in the line (nothing yet)':'Remonter la ligne (rien encore)','Look in the fish box (la cale)':'Regarder la cale à poisson','Fish Box':'Cale à poisson','Empty. Put out the line and keep sailing.':'Vide. Mettez la ligne à l’eau et naviguez.','Fishing Rod — Stern':'Canne à pêche — arrière','The rod is bending — a fish is on!':'La canne plie — ça mord !','The line trails behind the boat. Keep sailing at 2–5 knots; fish bite most at dawn and dusk. A "FISH ON" alert will appear.':'La ligne traîne derrière le bateau. Naviguez à 2–5 nœuds ; les poissons mordent surtout à l’aube et au crépuscule. Une alerte « ÇA MORD ! » apparaîtra.','How it works: 1) put the line out here, 2) keep sailing, 3) when FISH ON appears come back here and haul in, 4) cook your catch at the galley.':'Mode d’emploi : 1) mettez la ligne à l’eau ici, 2) continuez à naviguer, 3) quand « ÇA MORD ! » apparaît, revenez la remonter, 4) cuisinez votre prise au réchaud.','Put the line out again':'Remettre la ligne à l’eau','Line out. Sail at 1.5+ knots and wait for FISH ON.':'Ligne à l’eau. Naviguez à plus de 1,5 nœud et attendez « ÇA MORD ! ».','A fish bites! Go to the stern and haul in the line.':'Ça mord ! Allez à l’arrière remonter la ligne.','It got away…':'Il s’est échappé…','🎣 <b>FISH ON!</b> Go to the stern (behind the wheel), look at the rod and press <b>E</b>':'🎣 <b>ÇA MORD !</b> Allez à l’arrière (derrière la barre), regardez la canne et appuyez sur <b>E</b>',
+'Galley — Cook Your Catch':'Cuisine — cuisiner la pêche','The burner lights automatically. Choose a recipe.':'Le réchaud s’allume tout seul. Choisissez une recette.','Nothing in the fish box — try the trolling line at the stern':'Rien dans la cale — essayez la canne à l’arrière','Back to the stove':'Retour au réchaud','Cook your catch (cuisiner la pêche)':'Cuisiner la pêche','Light Spirit Burner':'Allumer le réchaud à alcool','Brew Hot Mint & Chamomile Tea':'Infusion menthe & camomille','Brew Rich Sailor’s Espresso':'Café de marin (moka)','Cook Fisherman’s Saffron Stew & Warm Bread':'Ragoût de pêcheur au safran & pain chaud','Extinguish Burner':'Éteindre le réchaud','Gimbaled Galley Stove & Copper Kettle':'Réchaud à cardan & bouilloire en cuivre','Light the burner first.':'Allumez d’abord le réchaud.','Spirit burner turned off.':'Réchaud éteint.','Blue spirit flame lit beneath the copper kettle.':'Flamme bleue sous la bouilloire de cuivre.',
+'Bookshelf':'Bibliothèque','Choose a book to read.':'Choisissez un livre.','Write in your logbook':'Écrire dans le journal de bord','Turn the page →':'Page suivante →','← Previous page':'← Page précédente','Back to the shelf':'Retour à l’étagère','Practical seamanship':'Manuel de manœuvre','Breton tales':'Contes de Bretagne','A fisherman’s diary':'Journal d’un pêcheur',
+'Wooden Transistor Radio':'Radio à transistors en bois','Play':'Lecture','Pause':'Pause','Next track':'Piste suivante','Previous track':'Piste précédente','Put the radio back on the desk':'Reposer la radio sur la table','Carry the radio with you':'Emporter la radio','No tracks configured yet.':'Aucune piste configurée.','The radio is on the nav desk in the cabin':'La radio est sur la table à cartes, dans la cabine','Radio on':'Radio allumée','Radio off':'Radio éteinte',
+'Barometer ':'', 'Chart Table':'Table à cartes','Log this position in the journal':'Noter la position dans le journal','Under way':'En route','At anchor':'À l’ancre','rising slowly':'en hausse lente','falling slowly':'en baisse lente','falling':'en baisse','steady':'stable','Fair weather ahead.':'Beau temps en vue.','Clouds are building; a fresher breeze is coming.':'Les nuages s’accumulent ; la brise va fraîchir.','Rain and stronger wind are likely.':'Pluie et vent plus fort probables.','Mist, but little wind.':'Brume, mais peu de vent.',
+'Lantern lit':'Lanterne allumée','Lantern out':'Lanterne éteinte','Reading lamp on':'Lampe de chevet allumée','Reading lamp off':'Lampe de chevet éteinte','Doors opened':'Portes ouvertes','Doors closed':'Portes fermées','Sound off':'Son coupé','Sound on':'Son activé','Entered the wooden cabin interior':'Vous entrez dans la cabine','Stepped back out into the cockpit':'Vous ressortez dans le cockpit','Resting in your cabin bed — move any direction to rise':'Vous dormez dans la couchette — bougez pour vous lever','Windvane Auto-Helm engaged — walk anywhere on deck or into the cabin':'Régulateur d’allure engagé — déplacez-vous sur le pont ou en cabine','Auto-Trim ON — sails trim automatically to the wind':'Réglage auto activé — les voiles se règlent seules','Auto-Trim OFF — manual sheet trim (Q/Z & R/F)':'Réglage auto coupé — écoutes manuelles (Q/Z & R/F)',
+'Hoist the Mainsail':'Hisser la grand-voile','Lower the Mainsail':'Affaler la grand-voile','Hoist the Jib':'Hisser le foc','Lower the Jib':'Affaler le foc','Drop the Anchor':'Mouiller l’ancre','Weigh the Anchor':'Lever l’ancre','Bowline':'Nœud de chaise','Clove Hitch':'Nœud de cabestan','Figure-Eight Stopper':'Nœud de huit','Knots':'Les nœuds','Pick a knot to practise.':'Choisissez un nœud à travailler.','Next step →':'Étape suivante →','← Previous step':'← Étape précédente','Done — I tied it':'Terminé — nœud fait',
+'the mainsail is up':'la grand-voile est hissée','the mainsail is stowed':'la grand-voile est rangée','the jib is up':'le foc est hissé','the jib is stowed':'le foc est rangé','the anchor holds, the boat swings to the wind':'l’ancre croche, le bateau se met au vent','the anchor is up, you are free to sail':'l’ancre est haute, vous pouvez naviguer','it never slips and always unties':'il ne glisse jamais et se défait toujours','ideal for fenders and posts':'idéal pour pare-battages et taquets','your sheets will never run out of the block':'vos écoutes ne sortiront jamais du réa','manoeuvre complete':'manœuvre terminée',
+'Mackerel':'Maquereau'};
+const RX=[
+[/^Step (\d+) of (\d+): choose the right next action\.$/,m=>'Étape '+m[1]+' sur '+m[2]+' : choisissez la bonne action suivante.'],
+[/^Not yet\. Next step: (.+)$/,m=>'Pas encore. Étape suivante : '+m[1]],
+[/^Well done — (.+)\.$/,m=>'Bravo — '+tr(m[1])+'.'],
+[/^🐟 You caught a (.+)!$/,m=>'🐟 Vous avez pêché : '+m[1]+' !'],
+[/^(.+) It goes into the fish box\. Cook it at the galley stove\.$/,m=>m[1]+' Direction la cale — cuisinez-le au réchaud.'],
+[/^Catch: (.+)$/,m=>'Prise : '+m[1]],[/^Galley: (.+)$/,m=>'Cuisine : '+m[1]],
+[/^Distance run: (.+) nm · Heading (\d+)° · Wind (\d+) kn · (.+)$/,m=>'Distance parcourue : '+m[1]+' nq · Cap '+m[2]+'° · Vent '+m[3]+' nds · '+tr(m[4])],
+[/^(\d+) hPa, (.+)\. (.+) \(Tap the glass, as sailors do\.\)$/,m=>m[1]+' hPa, '+tr(m[2])+'. '+tr(m[3])+' (Tapotez le verre, comme les marins.)'],
+[/^(Playing: |Stopped · track: )(.+)$/,m=>(m[1][0]=='P'?'Lecture : ':'Arrêtée · piste : ')+m[2]],
+[/^Page (\d+) \/ (\d+)$/,m=>'Page '+m[1]+' / '+m[2]],[/^Bon appétit! (.+)$/,m=>'Bon appétit ! '+m[1]]];
+function tr(s){if(LANG!='fr'||typeof s!='string')return s;if(FR[s]!==undefined)return FR[s];
+  for(const[r,f]of RX){const m=s.match(r);if(m)return f(m)}
+  const m=s.match(/^(✓ |\d+\. )?(.+?) — (.+)$/);if(m)return(m[1]||'')+tr(m[2])+' — '+tr(m[3]);
+  const n=s.match(/^(\d+\. )(.+)$/);if(n)return n[1]+tr(n[2]);return s}
+BOOKS[0].fp=['Au près, les voiles sont bordées à bloc. Au travers, on les choque à mi-course ; au largue et au vent arrière, on les laisse sortir. Dans le doute, choquez.','L’écoute est le cordage de la voile, la drisse sert à la hisser, la bôme est la grande perche horizontale. Border, c’est tirer ; choquer, lâcher ; hisser, monter ; affaler, descendre.','Trois nœuds sauvent un marin : le nœud de chaise ne glisse jamais, le cabestan tient un taquet, le nœud de huit empêche une écoute de s’échapper. Entraînez-vous devant le tableau de nœuds.'];
+BOOKS[1].fp=['Ys : une cité reposait sous le niveau de la mer, près de Douarnenez, protégée par une digue dont le roi gardait la clef. Par une nuit d’orage, sa fille Dahut ouvrit la porte et l’océan s’engouffra. On dit que par temps calme, on entend les cloches d’Ys sous la houle.','L’Ankou est le serviteur de la Mort, silhouette maigre au grand chapeau, qui conduit une charrette grinçante la nuit. Si vous entendez ses roues, méfiez-vous du prochain bateau qui quitte le port. Les pêcheurs touchent du bois sans lui souhaiter bonsoir.','Les korrigans dansent autour des menhirs la nuit. Laissez-leur un bol de lait et vos filets resteront intacts ; moquez-vous d’eux et vos nœuds seront défaits au matin.'];
+BOOKS[2].fp=['12 mars. Vent d’ouest, force 4. Départ de Camaret avant l’aube, des sardines à midi. Mon père dit que la mer est un champ dont on ne doit jamais se fier, seulement respecter.','14 mars. Brume toute la matinée. On a sonné la cloche chaque minute et une autre a répondu à l’est. Personne n’a parlé avant que le soleil perce. Puis on a tous ri, un peu trop fort.','15 mars. Retour au crépuscule. Maman avait la soupe sur le feu et une bougie à la fenêtre. J’ai dormi mieux qu’un roi, toute la mer me berçant la tête.'];
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('button,#drawer label').forEach(e=>{if(e.children.length||e.id=='bLang'||e.id=='goLang')return;if(!e.dataset.en)e.dataset.en=e.textContent;e.textContent=tr(e.dataset.en)});tutLast='';try{localStorage.setItem('alc_lang',LANG)}catch(_){}}
+function toggleLang(){LANG=LANG=='fr'?'en':'fr';applyLang();$('#bLang').textContent=LANG=='fr'?'EN':'FR'}
+{const b=document.createElement('button');b.className='btn';b.id='bLang';b.textContent=LANG=='fr'?'EN':'FR';b.setAttribute('aria-label','Language / Langue');b.onclick=toggleLang;$('#top').firstElementChild.appendChild(b);$('#goLang').onclick=toggleLang}
+/* ---------- Interactive Stations Across the Entire Boat ---------- */
+const IT=[];
+function it(lx,ly,lz,label,fn){IT.push({p:new THREE.Vector3(lx,ly,lz),l:label,f:fn})}
+it(0,1.65,4.42,'Take / Release Helm [H]',()=>toggleHelm());
+it(0,1.45,2.2,'Open / Close Companionway Doors',()=>{setDoorAngle(!cabinDoorOpen);S.door();toast(cabinDoorOpen?'Doors opened':'Doors closed')});
+it(.86,.95,.95,'VHF Marine Radio (Talk to Sailors)',()=>vn(DAT.vhf));
+it(.88,1.2,-1.1,'Bookshelf & Logbook',()=>bookMenu());
+it(-.64,.8,.98,'Galley Stove & Kettle (Tea, Coffee, Cooking)',()=>openGalley());
+it(-.7,.72,.55,'Bread & Red Wine',()=>vn(DAT.wine));
+it(-.58,.5,-.95,'Bunk (Sleep & Rest)',()=>vn(DAT.berth));
+it(0,1.15,-5.05,'Anchor Windlass (Drop / Weigh Anchor)',()=>runProc(ANCH.down?PROCS.anchorUp:PROCS.anchorDown));
+
+it(.7,1.9,5.5,'Fishing Rod (stern, starboard corner)',()=>fishMenu());
+it(.55,.7,.45,'Transistor Radio (Music)',()=>radioMenu());
+it(0,1.5,-2.35,'Mast: Mainsail Halyard (Hoist / Lower)',mastMenu);
+it(0,1.4,-4.4,'Foredeck: Jib Halyard (Hoist / Lower)',jibMenu);
+it(1.32,1.2,1.0,'Mooring Cleat — Knot Practice',knotMenu);
+it(-.55,1.0,-1.9,'Knot Board — Learn Knots',knotMenu);
+it(.95,1.2,.05,'Barometer',baroMenu);
+it(.7,.65,.8,'Chart Table (Position & Distance)',chartMenu);
+it(.74,.6,-1.55,'Accordion (Play a Tune)',accordion);
+it(0,1.4,-.1,'Oil Lantern (Light On / Off)',()=>{LT.main=!LT.main;setLights();S.page();toast(LT.main?'Lantern lit':'Lantern out')});
+it(-.58,1.0,-1.9,'Bunk Reading Lamp (On / Off)',()=>{LT.bunk=!LT.bunk;setLights();S.page();toast(LT.bunk?'Reading lamp on':'Reading lamp off')});
+function toggleHelm(){
+  atHelm=!atHelm;
+  if(atHelm){P.p.set(0,2.45,4.6);P.yaw=0;P.pit=-.1;toast('At the Helm — Steer left/right with A/D or Left Stick')}
+  else{boat.vaneHeading=boat.yaw;toast('Windvane Auto-Helm engaged — walk anywhere on deck or into the cabin')}
+  $('#sHelm').classList.toggle('on',atHelm);
+}
+function toggleAutoTrim(){
+  boat.autoTrim=!boat.autoTrim;
+  $('#sAutoTrim').classList.toggle('on',boat.autoTrim);
+  toast(boat.autoTrim?'Auto-Trim ON — sails trim automatically to the wind':'Auto-Trim OFF — manual sheet trim (Q/Z & R/F)');
+}
+function toggleCabinShortcut(){
+  if(P.p.y>1.55){
+    atHelm=false;$('#sHelm').classList.remove('on');boat.vaneHeading=boat.yaw;
+    if(!cabinDoorOpen){setDoorAngle(true);S.door();}
+    P.p.set(0,1.26,.55);P.yaw=0;P.pit=-.05;
+    toast('Entered the wooden cabin interior');
+  }else{
+    P.p.set(0,2.45,3.6);P.yaw=0;P.pit=-.1;
+    toast('Stepped back out into the cockpit');
+  }
+}
+const bmC=$('#binoMask');
+function drawBino(){const w=bmC.width=innerWidth,h=bmC.height=innerHeight,x=bmC.getContext('2d'),r=Math.min(w*.245,h*.43),cy_=h*.5,cs=[w/2-r*.97,w/2+r*.97];
+  x.clearRect(0,0,w,h);x.fillStyle='rgba(2,5,10,.985)';x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-out';
+  for(const c of cs){const g=x.createRadialGradient(c,cy_,r*.94,c,cy_,r);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(c,cy_,r,0,6.2832);x.fill()}
+  x.globalCompositeOperation='source-over';
+  for(const c of cs){x.strokeStyle='rgba(234,219,182,.55)';x.lineWidth=1;x.beginPath();x.moveTo(c-r*.6,cy_);x.lineTo(c-r*.08,cy_);x.moveTo(c+r*.08,cy_);x.lineTo(c+r*.6,cy_);x.moveTo(c,cy_-r*.6);x.lineTo(c,cy_-r*.08);x.moveTo(c,cy_+r*.08);x.lineTo(c,cy_+r*.6);x.stroke();
+    x.strokeStyle='rgba(110,92,55,.9)';x.lineWidth=5;x.beginPath();x.arc(c,cy_,r,0,6.2832);x.stroke()}}
+addEventListener('resize',()=>binoOn&&drawBino());
+addEventListener('wheel',e=>{if(binoOn){cam.fov=clamp(cam.fov+e.deltaY*.01,7,26);cam.updateProjectionMatrix()}},{passive:true});
+function setBino(state){
+  binoOn=state;
+  cam.fov=binoOn?15:66;
+  cam.updateProjectionMatrix();
+  $('#binoOverlay').style.display=binoOn?'block':'none';if(binoOn)drawBino();
+  $('#bBino').classList.toggle('on',binoOn);
+}
+
+/* ---------- Seamanship Academy (Real Sailing Lessons) ---------- */
+const LESSONS={
+  0:`<h4>Controls</h4><p><b>Desktop</b></p><ul><li><b>Steer:</b> A / D (or ← →) at the wheel · <b>Leave the wheel &amp; walk:</b> W or H, then WASD</li><li><b>Look:</b> click and drag the mouse (Esc releases it)</li><li><b>Interact:</b> aim at an object until a label appears, then press <b>E</b></li><li><b>Sails:</b> T auto-trim · Q/Z main in/out · R/F jib in/out</li><li><b>Binoculars:</b> B (mouse wheel zooms) · <b>Journal:</b> J · <b>Mute:</b> M · <b>Radio on/off:</b> P · <b>Menu:</b> Esc</li></ul><p><b>Phone / tablet</b></p><ul><li>Left thumb stick: steer / walk · right thumb stick: look around</li><li>Round <b>E</b> button: interact with what the centre of the screen points at</li><li>Bottom buttons: helm, auto-trim, sheets and Enter Cabin</li></ul><p><b>Navigation tip:</b> the red arrow on the masthead and the wind (AWA) in the HUD show where the wind comes from. Keep it 60°–150° off the bow for a fast, comfortable sail.</p>`,
+  1:`<h4>1. Points of Sail &amp; Reading the Wind</h4>
+     <p>A sailboat cannot sail directly into the wind (the <b>No-Go Zone</b>, within ~32° of the wind). Look at the red <b>Windex arrow</b> atop your mast:</p>
+     <ul>
+       <li><b>Close-Hauled (35°–60° off the wind):</b> Sailing as close toward the wind as possible. Pull sails in tight.</li>
+       <li><b>Beam Reach (90° across the wind):</b> Fastest, smoothest point of sail! Your sloop starts on a comfortable Beam Reach.</li>
+       <li><b>Broad Reach &amp; Running (120°–180°):</b> Wind behind you. Ease sails wide out to catch the breeze like a parachute.</li>
+     </ul>`,
+  2:`<h4>2. Trimming the Mainsail &amp; Jib</h4>
+     <p>Trimming means adjusting the angle of your sails to match the wind angle (<b>AWA</b>):</p>
+     <ul>
+       <li><b>Golden Rule of Trim:</b> <i>“When in doubt, let it out.”</i> Ease the sheets (<b>Z / F</b> or <b>Main + / Jib +</b>) until the front edge of the sail just begins to flutter (luff), then pull in slightly (<b>Q / R</b> or <b>Main − / Jib −</b>) until it fills smoothly.</li>
+       <li><b>Auto-Trim [T]:</b> Toggle Auto-Trim ON whenever you want to relax and let the sheets adjust automatically while you steer or visit the cabin.</li>
+     </ul>`,
+  3:`<h4>3. Tacking, Gybing &amp; Windvane Steering</h4>
+     <ul>
+       <li><b>Tacking (Coming About):</b> Turning the bow through the wind from one side to the other so you can zig-zag upwind.</li>
+       <li><b>Windvane Auto-Helm [H]:</b> Anytime you leave the wheel (or press <b>W</b> to walk forward), the mechanical windvane on the stern keeps your boat steady on course while you walk up to the bow or go below deck.</li>
+     </ul>`,
+  4:`<h4>4. Walking the Boat &amp; Cabin Life</h4>
+     <ul>
+       <li><b>Full-Boat Mobility:</b> Leave the helm (<b>[H]</b> or press <b>W</b>), then walk forward along either teak side deck all the way to the bowsprit, or walk through the open companionway doors into the wooden cabin.</li>
+       <li><b>Weather &amp; Comfort Drawer (☼):</b> Adjust Time of Day, Clouds, Wind Speed, and Sea Swell height anytime for your ideal relaxing voyage.</li>
+     </ul>`
+};
+function showLesson(id){
+  document.querySelectorAll('#guideTabs button').forEach(b=>b.classList.toggle('active',b.dataset.g==id));
+  $('#guideBody').innerHTML=LESSONS[id];
+}
+document.querySelectorAll('#guideTabs button').forEach(b=>b.onclick=()=>showLesson(b.dataset.g));
+showLesson(0);
+
+/* ---------- Input & Controls ---------- */
+const keys={};let drag=false,locked=false;const mv={x:0,y:0},lk={x:0,y:0};
+addEventListener('keydown',e=>{
+  if(paused&&e.code!='Escape')return;
+  const k=e.code;keys[k]=1;
+  if(k=='Escape'){
+    if(binoOn){setBino(false);return}
+    if(vnOpen){closeVN();return}
+    if($('#jn').style.display=='block'){tj();return}
+    tmenu();return;
+  }
+  if(k=='KeyB'){setBino(!binoOn);return}
+  if(k=='KeyE')act();
+  else if(k=='KeyH')toggleHelm();
+  else if(k=='KeyT')toggleAutoTrim();
+  else if(k=='KeyQ'){boat.autoTrim=false;$('#sAutoTrim').classList.remove('on');boat.mainTrim=clamp(boat.mainTrim-.08,.08,.95);S.rope()}
+  else if(k=='KeyZ'){boat.autoTrim=false;$('#sAutoTrim').classList.remove('on');boat.mainTrim=clamp(boat.mainTrim+.08,.08,.95);S.rope()}
+  else if(k=='KeyR'){boat.autoTrim=false;$('#sAutoTrim').classList.remove('on');boat.jibTrim=clamp(boat.jibTrim-.08,.08,.95);S.rope()}
+  else if(k=='KeyF'){boat.autoTrim=false;$('#sAutoTrim').classList.remove('on');boat.jibTrim=clamp(boat.jibTrim+.08,.08,.95);S.rope()}
+  else if(k=='KeyJ')tj();
+  else if(k=='KeyM')tm_();
+  else if(k=='KeyP')radioToggle();
+  else if(/Digit[1-5]/.test(k)&&vnOpen)pickCh(+k[5]-1);
+  if(P.rest&&/Key[WASD]|Arrow/.test(k))rest(false);
+});
+addEventListener('keyup',e=>keys[e.code]=0);
+
+const cvs=$('#c');
+cvs.addEventListener('mousedown',()=>{if(paused||touch)return;drag=true;if(cvs.requestPointerLock&&!locked)try{cvs.requestPointerLock()}catch(_){}});
+addEventListener('mouseup',()=>drag=false);
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===cvs);
+addEventListener('mousemove',e=>{
+  if(paused||vnOpen)return;
+  const sens=binoOn?.0008:.0026;
+  if(drag||locked){P.yaw-=e.movementX*sens;P.pit=clamp(P.pit-e.movementY*sens,-1.3,1.3)}
+});
+
+function stick(zone,knob,out){let id=null,ox=0,oy=0;const K=$(knob);
+$(zone).addEventListener('touchstart',e=>{e.preventDefault();audioInit();if(id!==null)return;const t=e.changedTouches[0];id=t.identifier;ox=t.clientX;oy=t.clientY;K.style.display='block';K.style.left=ox+'px';K.style.top=oy+'px'},{passive:false});
+const mvf=e=>{for(const t of e.changedTouches)if(t.identifier===id){e.preventDefault();let dx=(t.clientX-ox)/48,dy=(t.clientY-oy)/48,l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}out.x=dx;out.y=dy;K.firstElementChild.style.transform=`translate(${dx*28}px,${dy*28}px)`}};
+const end=e=>{for(const t of e.changedTouches)if(t.identifier===id){id=null;out.x=out.y=0;K.style.display='none';K.firstElementChild.style.transform=''}};
+addEventListener('touchmove',mvf,{passive:false});addEventListener('touchend',end);addEventListener('touchcancel',end)}
+stick('#jL','#kL',mv);stick('#jR','#kR',lk);
+
+function tj(){const o=$('#jn').style.display=='block';if(!o)renderJ();$('#jn').style.display=o?'none':'block'}
+function tm_(){muted=!muted;audioInit();$('#bM').classList.toggle('on',muted);toast(muted?'Sound off':'Sound on')}
+function tmenu(){const m=$('#menu');m.style.display=m.style.display=='block'?'none':'block';if(locked)document.exitPointerLock()}
+
+$('#jx').onclick=tj;$('#mx').onclick=tmenu;$('#bJ').onclick=tj;$('#bLogTop').onclick=tj;$('#bM').onclick=tm_;$('#bE').onclick=act;$('#bHelp').onclick=tmenu;
+$('#bBino').onclick=()=>setBino(!binoOn);
+$('#binoExit').onclick=()=>setBino(false);
+$('#sHelm').onclick=toggleHelm;$('#sAutoTrim').onclick=toggleAutoTrim;$('#sCabin').onclick=toggleCabinShortcut;
+$('#sMainIn').onclick=()=>{boat.autoTrim=false;$('#sAutoTrim').classList.remove('on');boat.mainTrim=clamp(boat.mainTrim-.08,.08,.95);S.rope()};
+$('#sMainOut').onclick=()=>{boat.autoTrim=false;$('#sAutoTrim').classList.remove('on');boat.mainTrim=clamp(boat.mainTrim+.08,.08,.95);S.rope()};
+$('#sJibIn').onclick=()=>{boat.autoTrim=false;$('#sAutoTrim').classList.remove('on');boat.jibTrim=clamp(boat.jibTrim-.08,.08,.95);S.rope()};
+$('#sJibOut').onclick=()=>{boat.autoTrim=false;$('#sAutoTrim').classList.remove('on');boat.jibTrim=clamp(boat.jibTrim+.08,.08,.95);S.rope()};
+
+$('#gear').onclick=()=>$('#drawer').classList.toggle('open');
+const TL={mane:'Dawn',meridies:'Noon',vesper:'Sunset',nox:'Night'};
+const WL={serenum:'Clear Sky',brevis:'Scattered Clouds',pluvia:'Gentle Rain',nebula:'Morning Mist'};
+function chips(el,L,set,get){const c=$(el);Object.keys(L).forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent=L[k];b.onclick=()=>{set(k);c.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};if(get()==k)b.classList.add('on');c.appendChild(b)})}
+chips('#tods',TL,k=>tod=k,()=>tod);
+chips('#wxs',WL,k=>{
+  wx_=k;
+  parts.visible=WX[k].w>0;
+  targetWind=WX[k].wind;$('#rngWind').value=targetWind;$('#lblWind').textContent=targetWind;
+  targetSwell=WX[k].swell/100;$('#rngSwell').value=WX[k].swell;$('#lblSwell').textContent=WX[k].swell<=25?`Gentle (${WX[k].swell}%)`:`${WX[k].swell}%`;
+},()=>wx_);
+
+$('#rngWind').oninput=e=>{targetWind=+e.target.value;$('#lblWind').textContent=targetWind};
+$('#rngSwell').oninput=e=>{
+  const v=+e.target.value;targetSwell=v/100;
+  $('#lblSwell').textContent=v===0?'Glassy Calm (0%)':v<=25?`Gentle (${v}%)`:v<=60?`Moderate (${v}%)`:`Rolling (${v}%)`;
+};
+
+let cur_it=null;
+function act(){audioInit();if(vnOpen){if(!vnCh.length)closeVN();return}if(P.rest){rest(false);return}if(cur_it)cur_it.f()}
+$('#goLearn').onclick=()=>{SAIL.m=SAIL.j=SAIL.mt=SAIL.jt=0;boat.vel.set(0,0,0);delete FL.rigM;delete FL.rigJ;$('#go').click()};
+$('#go').onclick=()=>{$('#start').style.display='none';paused=false;audioInit();if(AC&&AC.state=='suspended')AC.resume();$('#sHelm').classList.add('on');$('#sAutoTrim').classList.add('on');addLog('log0','First Watch — Open Sea','Sails filled on a gentle beam reach across calm blue swells.','Set sail aboard Alcyone.')};
+
+/* ---------- Live Contextual Tutorial & Binocular Identification ---------- */
+const FL={rigM:1,rigJ:1};let tutHide=false,tutLast='';
+const OBJ=[['rigM','Hoist the mainsail: walk to the mast, look at it and press <b>E</b>, then follow the steps.'],['rigJ','Hoist the jib: walk to the bow area, look forward and press <b>E</b>.'],['steer','Steer: hold <b>A / D</b> (or drag the left stick) and watch the compass.'],['trim','Trim the sails: press <b>T</b> for manual, then <b>Q/Z</b> main and <b>R/F</b> jib (or the Main/Jib buttons).'],['walk','Leave the wheel: press <b>W</b> or <b>H</b>. The windvane steers for you.'],['cabin','Go below: walk aft to the open doors and down the steps, or tap <b>Enter Cabin</b>.'],['tea','Galley (port, aft): look at the stove, press <b>E</b>, light the burner, brew tea.'],['bed','Look at the bunk (port, forward), press <b>E</b> and choose how long to sleep.'],['bino','Back on deck, press <b>B</b> (or 🔭) and find a seabird.'],['fish','Fishing: walk to the stern, look at the rod on the right corner and press <b>E</b>. Keep sailing; when FISH ON shows, return and haul it in.']];
+$('#tutBox').addEventListener('click',e=>{if(e.target.dataset.x){tutHide=!tutHide;tutLast=''}});
+function updateTutorial(){
+  const box=$('#tutBox');
+  if(vnOpen||binoOn){box.style.display='none';if(binoOn)FL.bino=1;return}
+  box.style.display='block';
+  if(!boat.autoTrim)FL.trim=1;if(!atHelm)FL.walk=1;if(P.p.y<1.55)FL.cabin=1;if(J_LOG.has('tea')||J_LOG.has('esp')||J_LOG.has('stew'))FL.tea=1;
+  const nxt=OBJ.find(o=>!FL[o[0]]),n=OBJ.filter(o=>FL[o[0]]).length;
+  const ctx=tr(P.rest?'Resting — move to get up.':P.p.y<1.55?'In the cabin — look at an object, press <b>E</b>.':atHelm?'At the wheel.':'Walking the deck.');
+  const kk=tr(touch?'Left stick move/steer · Right stick look · E interact':'WASD move/steer · drag mouse look · E interact · H helm · T auto-trim · B binoculars · J journal');
+  const html=tutHide?'<span data-x=1>Tips ▸</span>':`<span data-x=1 style="float:right;opacity:.7">✕</span><b>${ctx}</b><br>`+(nxt?`${tr('Next')} (${n}/${OBJ.length}): ${tr(nxt[1])}`:tr('All lessons complete — enjoy the voyage!'))+`<br><span style="opacity:.75;font-size:11px">${kk}</span>`;
+  if(html!==tutLast){box.innerHTML=html;tutLast=html}
+}
+
+function updateBinoculars(){
+  if(!binoOn)return;
+  const camWorldPos=new THREE.Vector3();cam.getWorldPosition(camWorldPos);
+  const camDir=new THREE.Vector3();cam.getWorldDirection(camDir);
+  let foundName='Scanning Horizon…',foundDist='Aim at seabirds or distant ships';
+  for(const b of BIRDS){
+    const toB=b.g.position.clone().sub(camWorldPos);
+    const d=toB.length();
+    if(toB.normalize().dot(camDir)>0.985){
+      foundName=b.sp.name;
+      foundDist=`Distance: ${Math.round(d)} m · Logged to Birdwatching Guide`;
+      recordBird(b.sp);
+      break;
+    }
+  }
+  for(const sh of SHIPS){
+    const toS=sh.g.position.clone().add(new THREE.Vector3(0,4,0)).sub(camWorldPos);
+    const d=toS.length();
+    if(toS.normalize().dot(camDir)>0.982){
+      foundName=sh.name;
+      foundDist=`Distance: ${(d/1852).toFixed(2)} nm · Hail on VHF Radio inside cabin`;
+      break;
+    }
+  }
+  $('#binoTarget').textContent=foundName;
+  $('#binoDist').textContent=foundDist;
+}
+
+/* ---------- Main Simulation & Render Loop ---------- */
+let last=performance.now(),stepT=0,inited=false;
+function pointOfSail(){
+  const a=Math.abs(boat.awa)*180/Math.PI;
+  if(a<32)return'Head to Wind (Luffing)';
+  if(a<60)return'Close-Hauled';
+  if(a<110)return'Beam Reach';
+  if(a<155)return'Broad Reach';
+  return'Running Downwind';
+}
+
+function update(dt,t){
+  simTime+=dt;
+  if(!paused&&!vnOpen&&$('#jn').style.display!='block'&&$('#menu').style.display!='block'){
+    let fx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mv.x;
+    let fz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mv.y;
+    if(P.rest&&(Math.abs(fx)>.3||Math.abs(fz)>.3))rest(false);
+    if(atHelm){
+      boat.rudder=clamp(boat.rudder-fx*dt*1.45,-.55,.55);if(Math.abs(fx)>.2)FL.steer=1;
+      if(Math.abs(fx)<.05)boat.rudder*=.95;
+      if(fz<-.45){toggleHelm();}
+    }else if(!P.rest){
+      const l=Math.hypot(fx,fz);if(l>1){fx/=l;fz/=l}
+      const sp=1.95*dt,c=Math.cos(P.yaw),s=Math.sin(P.yaw);
+      const dx=(fx*c+fz*s)*sp,dz=(-fx*s+fz*c)*sp;
+      const nx=P.p.x+dx,nz=P.p.z+dz;
+      const cX=okBoat(nx,P.p.z),cZ=okBoat(P.p.x,nz);
+      if(cX.ok)P.p.x=nx;
+      if(cZ.ok)P.p.z=nz;
+      const curCell=okBoat(P.p.x,P.p.z);
+      P.p.y+=(curCell.y-P.p.y)*Math.min(1,dt*10);
+      const mvd=Math.hypot(dx,dz);
+      if(l>.1&&mvd>0){stepT+=mvd;if(stepT>.85){stepT=0;S.step()}}
+    }
+    const lookMult=binoOn?.32:1;
+    P.yaw-=lk.x*2.2*dt*lookMult;
+    P.pit=clamp(P.pit-lk.y*1.6*dt*lookMult,-1.3,1.3);
+  }
+
+  cam.position.copy(P.p);
+  cam.rotation.set(P.pit,P.yaw,0);cabinK+=((P.p.y<1.55?1:0)-cabinK)*Math.min(1,dt*3);lampFlame.scale.setScalar(.9+Math.sin(t*23)*.07+Math.sin(t*41)*.05);cabinLight.intensity=4.2*(.96+Math.sin(t*17)*.03+Math.sin(t*29)*.02);
+
+  atmo(dt);
+  updateSailing(dt);
+
+  SHIPS.forEach(sh=>{
+    sh.x-=Math.sin(sh.yaw)*sh.spd*dt;
+    sh.z-=Math.cos(sh.yaw)*sh.spd*dt;
+    const dx=sh.x-boat.pos.x,dz=sh.z-boat.pos.z;
+    if(Math.hypot(dx,dz)>1050){sh.x=boat.pos.x-dx*.85;sh.z=boat.pos.z-dz*.85}
+    const fx=-Math.sin(sh.yaw),fz=-Math.cos(sh.yaw),hy=waveHeight(sh.x,sh.z),hb=waveHeight(sh.x+fx*sh.L*.4,sh.z+fz*sh.L*.4),hs=waveHeight(sh.x-fx*sh.L*.4,sh.z-fz*sh.L*.4);
+    sh.g.position.set(sh.x,hy,sh.z);sh.g.rotation.x=clamp(Math.atan2(hb-hs,sh.L*.8)*.6,-.06,.06);sh.lights.visible=skyU.night.value>.4||cur.d>.006;
+  });
+
+  deckUpdate(dt,t);
+  if(FISH.out&&!paused&&!vnOpen){if(!FISH.bite){if(boat.speed>1.5){FISH.t-=dt;if(FISH.t<=0){FISH.bite=true;FISH.esc=25;S.reel();toast('A fish bites! Go to the stern and haul in the line.')}}}
+    else{FISH.esc-=dt;if(FISH.esc<=0){FISH.bite=false;FISH.t=rnd(15,40);toast('It got away…')}}}
+  BIRDS.forEach(b=>{
+    b.ang+=b.spd*dt;
+    const bx=boat.pos.x+Math.cos(b.ang)*b.rad;
+    const bz=boat.pos.z+Math.sin(b.ang)*b.rad;
+    b.g.position.set(bx,b.h+Math.sin(t*1.2+b.ph)*1.2,bz);
+    b.g.rotation.y=-b.ang;
+    const flap=Math.sin(t*5.0+b.ph)*.32;
+    b.wL.rotation.z=flap;b.wR.rotation.z=-flap;
+  });
+
+  sky.position.copy(boat.pos);
+  const W=WX[wx_];
+  if(W.w){
+    parts.visible=true;parts.position.copy(boat.pos);
+    const a=pg.attributes.position.array;
+    for(let i=0;i<PN;i++){
+      a[i*3+1]-=14*dt;
+      a[i*3]-=Math.sin(trueWindDir)*dt*3.0;
+      if(a[i*3+1]<-2)a[i*3+1]+=18;
+      if(a[i*3]<-18)a[i*3]+=36;
+    }
+    pg.attributes.position.needsUpdate=true;
+  }
+
+  let best=null,bs=1e9;
+  const fw=new THREE.Vector3(-Math.sin(P.yaw)*Math.cos(P.pit),Math.sin(P.pit),-Math.cos(P.yaw)*Math.cos(P.pit));
+  if(!vnOpen&&!binoOn)for(const o of IT){
+    const v=o.p.clone().sub(P.p),d=v.length();
+    if(d<2.3){v.normalize();const c=v.dot(fw);if(c>.7){const s=d-c*1.5;if(s<bs){bs=s;best=o}}}
+  }
+  cur_it=best;
+  const h=$('#hint');
+  if(best&&!vnOpen&&!binoOn){h.style.display='block';h.textContent=(touch?'':'[E] ')+tr(best.l)}
+  else if(h.dataset.t!='1'||!toast.h)h.style.display='none';
+  if(h.dataset.t==='0')h.dataset.t='';
+  $('#bE').classList.toggle('hot',!!best);
+
+  const hdg=Math.round(((-boat.yaw*180/Math.PI)%360+360)%360);
+  const awa=Math.round(Math.abs(boat.awa*180/Math.PI));
+  const side=boat.awa>=0?'Stbd':'Port';
+  const subLoc=P.p.y<1.55?'Wooden Cabin Interior':(P.p.z<-2.0?'Foredeck & Bow':(Math.abs(P.p.x)>1.1?'Side Deck':'Cockpit'));
+  $('#loc').innerHTML=`<b>${tr('Open Sea')}</b><br><span style="opacity:.88;font-size:13px">${tr(subLoc)} · ${tr(pointOfSail())}${FISH.out?(FISH.bite?' · 🎣 BITE!':' · 🎣 line out'):''}</span>`;
+  $('#hud').innerHTML=`<b>HDG:</b> ${String(hdg).padStart(3,'0')}° &nbsp; <b>SOG:</b> ${boat.speed.toFixed(1)} kt<br>`+
+    `<b>Wind:</b> ${boat.aws.toFixed(0)} kt (${awa}° ${side})<br>`+
+    `<b>Sails:</b> ${boat.autoTrim?'Auto-Trim':'Manual'} (${Math.round(boat.mainTrim*100)}%)<br>`+
+    `<b>Helm:</b> ${atHelm?'Manual Steering':'Windvane Auto-Helm'}`;
+
+  $('#sCabin').textContent=tr(P.p.y<1.55?'Exit Cabin':'Enter Cabin');
+  updateTutorial();
+  updateBinoculars();
+  mixAudio();
+}
+
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!inited){atmo(0,true);inited=true}
+  update(dt,now/1000);
+  comp.render();
+}
+applyLang();
+requestAnimationFrame(loop);
+</script></body></html>
